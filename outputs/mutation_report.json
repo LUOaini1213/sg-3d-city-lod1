@@ -1,0 +1,149 @@
+{
+ "baseline_tests": 100,
+ "mutants": 20,
+ "killed": 20,
+ "survived": [],
+ "invalid": [],
+ "results": [
+  {
+   "id": "M01",
+   "file": "src/lod1/extrude.py",
+   "bug": "ground surface not reversed (normal points up)",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 16.16s"
+  },
+  {
+   "id": "M02",
+   "file": "src/lod1/extrude.py",
+   "bug": "wall quad vertex order broken",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 18.53s"
+  },
+  {
+   "id": "M03",
+   "file": "src/lod1/extrude.py",
+   "bug": "roof 1 mm too low",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 11.55s"
+  },
+  {
+   "id": "M04",
+   "file": "src/lod1/extrude.py",
+   "bug": "closedness check ignores reverse edges",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 14.15s"
+  },
+  {
+   "id": "M05",
+   "file": "src/lod1/extrude.py",
+   "bug": "volume formula off by a factor",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 15.21s"
+  },
+  {
+   "id": "M06",
+   "file": "src/lod1/buildings.py",
+   "bug": "sliver threshold ten times too small",
+   "status": "killed",
+   "pytest": "1 failed, 91 passed, 1 skipped in 24.89s"
+  },
+  {
+   "id": "M07",
+   "file": "src/lod1/buildings.py",
+   "bug": "duplicate-geometry check not normalised",
+   "status": "killed",
+   "pytest": "1 failed, 93 passed, 1 skipped in 31.40s"
+  },
+  {
+   "id": "M08",
+   "file": "src/lod1/buildings.py",
+   "bug": "footprints oriented clockwise",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 9.86s"
+  },
+  {
+   "id": "M09",
+   "file": "src/lod1/buildings.py",
+   "bug": "near-duplicate threshold too loose",
+   "status": "killed",
+   "pytest": "1 failed, 96 passed, 1 skipped in 27.39s"
+  },
+  {
+   "id": "M10",
+   "file": "src/lod1/heights.py",
+   "bug": "OSM levels beat HDB levels",
+   "status": "killed",
+   "pytest": "1 failed, 74 passed, 1 skipped in 30.69s"
+  },
+  {
+   "id": "M11",
+   "file": "src/lod1/heights.py",
+   "bug": "height of zero accepted",
+   "status": "killed",
+   "pytest": "1 failed, 74 passed, 1 skipped in 24.04s"
+  },
+  {
+   "id": "M12",
+   "file": "src/lod1/heights.py",
+   "bug": "levels disagreement threshold too loose",
+   "status": "killed",
+   "pytest": "1 failed, 79 passed, 1 skipped in 19.00s"
+  },
+  {
+   "id": "M13",
+   "file": "src/lod1/address.py",
+   "bug": "leading ST no longer means SAINT",
+   "status": "killed",
+   "pytest": "1 failed, 8 passed in 5.39s"
+  },
+  {
+   "id": "M14",
+   "file": "src/lod1/address.py",
+   "bug": "leading zeros of block numbers kept",
+   "status": "killed",
+   "pytest": "1 failed, 10 passed in 6.98s"
+  },
+  {
+   "id": "M15",
+   "file": "src/lod1/join.py",
+   "bug": "spatial fallback accepts tiny overlaps",
+   "status": "killed",
+   "pytest": "1 failed, 83 passed, 1 skipped in 17.75s"
+  },
+  {
+   "id": "M16",
+   "file": "src/lod1/join.py",
+   "bug": "address-join check never reports a mismatch",
+   "status": "killed",
+   "pytest": "1 failed, 82 passed, 1 skipped in 30.33s"
+  },
+  {
+   "id": "M17",
+   "file": "src/lod1/crs.py",
+   "bug": "inverse transform swaps lat/lon",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 14.02s"
+  },
+  {
+   "id": "M18",
+   "file": "src/lod1/changes.py",
+   "bug": "every added building counted as remapped",
+   "status": "killed",
+   "pytest": "1 failed, 50 passed in 11.78s"
+  },
+  {
+   "id": "M19",
+   "file": "src/lod1/cityjson.py",
+   "bug": "volume invariant tolerance 1000x too loose",
+   "status": "killed",
+   "pytest": "1 failed, 47 passed in 12.83s"
+  },
+  {
+   "id": "M20",
+   "file": "src/lod1/qa.py",
+   "bug": "quarantine gate 10x too permissive",
+   "status": "killed",
+   "pytest": "1 failed, 86 passed, 1 skipped in 24.94s"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+  "sources": [
+    {
+      "key": "hdb_existing_building",
+      "file": "data/raw/hdb_existing_building.geojson",
+      "title": "HDB Existing Building",
+      "publisher": "Housing & Development Board",
+      "dataset_id": "d_16b157c52ed637edd6ba1232e026258d",
+      "url": "https://data.gov.sg/datasets/d_16b157c52ed637edd6ba1232e026258d/view",
+      "dataset_last_updated": "2026-06-21T10:07:14+08:00",
+      "retrieved_utc": "2026-11-06T09:20:34Z",
+      "bytes": 57012074,
+      "sha256": "7c987511548de3a82da403cabca02702031e02ade8703a9e401417883dfeb702",
+      "licence": "Singapore Open Data Licence v1.0",
+      "licence_url": "https://data.gov.sg/open-data-licence",
+      "licence_note": "The data.gov.sg metadata API returns no per-dataset licence field; data.gov.sg datasets are published under the Singapore Open Data Licence v1.0."
+    },
+    {
+      "key": "hdb_property",
+      "file": "data/raw/hdb_property_information.csv",
+      "title": "HDB Property Information",
+      "publisher": "Housing & Development Board",
+      "dataset_id": "d_17f5382f26140b1fdae0ba2ef6239d2f",
+      "url": "https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view",
+      "dataset_last_updated": "2026-10-08T10:40:09+08:00",
+      "retrieved_utc": "2026-11-06T09:18:24Z",
+      "bytes": 948464,
+      "sha256": "d528ea2d6fc3f57ab4c8199ed15ea5eaac0109fe659e09ef91910dfe417af2eb",
+      "licence": "Singapore Open Data Licence v1.0",
+      "licence_url": "https://data.gov.sg/open-data-licence",
+      "licence_note": "The data.gov.sg metadata API returns no per-dataset licence field; data.gov.sg datasets are published under the Singapore Open Data Licence v1.0."
+    },
+    {
+      "key": "osm_current",
+      "file": "data/raw/osm_buildings_current.json",
+      "title": "OpenStreetMap building footprints (Overpass API)",
+      "publisher": "OpenStreetMap contributors",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:1.339996,103.816537,1.369994,103.862437];\n(\n  way[\"building\"];\n  relation[\"building\"][\"type\"=\"multipolygon\"];\n);\nout meta geom;\n",
+      "snapshot_date": "2026-11-06T09:18:06Z",
+      "osm_base": "2026-11-06T09:18:06Z",
+      "retrieved_utc": "2026-11-06T09:18:35Z",
+      "bytes": 6276127,
+      "sha256": "a7c05528ec4466ff3a7f4367ff7976c8d8fa6634a4a8e98663f67d7606bd8d93",
+      "elements": 5756,
+      "licence": "Open Database License (ODbL) v1.0",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "licence_note": "(c) OpenStreetMap contributors. Any database derived from it (including this repository's CityJSON and GLB) is shared under the ODbL."
+    },
+    {
+      "key": "osm_previous",
+      "file": "data/raw/osm_buildings_previous.json",
+      "title": "OpenStreetMap building footprints (Overpass API)",
+      "publisher": "OpenStreetMap contributors",
+      "url": "https://overpass-api.de/api/interpreter",
+      "query": "[out:json][timeout:300][bbox:1.339996,103.816537,1.369994,103.862437][date:\"2025-11-06T00:00:00Z\"];\n(\n  way[\"building\"];\n  relation[\"building\"][\"type\"=\"multipolygon\"];\n);\nout meta geom;\n",
+      "snapshot_date": "2025-11-06T00:00:00Z",
+      "osm_base": "2026-11-06T09:20:06Z",
+      "retrieved_utc": "2026-11-06T09:21:07Z",
+      "bytes": 6081891,
+      "sha256": "72082c810e6fc4544f31a7f48db62c654c45be8bc02f2c26c6c4b1d958b51809",
+      "elements": 5704,
+      "licence": "Open Database License (ODbL) v1.0",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "licence_note": "(c) OpenStreetMap contributors. Any database derived from it (including this repository's CityJSON and GLB) is shared under the ODbL."
+    },
+    {
+      "key": "planning_area_boundary",
+      "file": "data/raw/mp2019_planning_area.geojson",
+      "title": "Master Plan 2019 Planning Area Boundary (No Sea)",
+      "publisher": "Urban Redevelopment Authority",
+      "dataset_id": "d_4765db0e87b9c86336792efe8a1f7a66",
+      "url": "https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view",
+      "dataset_last_updated": "2025-12-05T10:07:55+08:00",
+      "retrieved_utc": "2026-11-06T09:18:23Z",
+      "bytes": 2092229,
+      "sha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc",
+      "licence": "Singapore Open Data Licence v1.0",
+      "licence_url": "https://data.gov.sg/open-data-licence",
+      "licence_note": "The data.gov.sg metadata API returns no per-dataset licence field; data.gov.sg datasets are published under the Singapore Open Data Licence v1.0."
+    }
+  ],
+  "derived": [
+    {
+      "file": "data/derived/bishan_boundary.geojson",
+      "from": "planning_area_boundary",
+      "bytes": 14935,
+      "sha256": "3662914503039af3b69e58a5ba0475fa582677008600d88bc244787c3bc17e86"
+    },
+    {
+      "file": "data/derived/bishan_osm_current.json",
+      "from": "osm_current",
+      "bytes": 1564212,
+      "sha256": "0d5135476d21f13d78b30139f9309452bb566afad02cd4ce715f02dab860601b"
+    },
+    {
+      "file": "data/derived/bishan_osm_previous.json",
+      "from": "osm_previous",
+      "bytes": 1522296,
+      "sha256": "d5e8f97b3ab6db47bc29d73a0668814ffae8a3ce7081b66473af9f2aa3e45afb"
+    },
+    {
+      "file": "data/derived/hdb_property_bishan.csv",
+      "from": "hdb_property",
+      "bytes": 24524,
+      "sha256": "5a13015bf41a3630359f216f46e0e17a7a7052fe025a83a4998db99960671745"
+    },
+    {
+      "file": "data/derived/hdb_footprints_bishan.geojson",
+      "from": "hdb_existing_building",
+      "bytes": 582548,
+      "sha256": "ad4b84338be457c617e6b02ac7a119f7f1188640860ae784a6b3d24ae1ef745f"
+    }
+  ]
+}

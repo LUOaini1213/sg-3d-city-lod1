@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONPATH: src
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: "Install pinned requirements"
+        run: python -m pip install -r requirements.txt
+      - name: "Tests (offline: committed fixtures and derived data only)"
+        run: python -m pytest -q tests
+      - name: "Re-run the pipeline from data/derived and compare with committed outputs"
+        run: python scripts/check_reproducible.py
+      - name: "Mutation test: every planted bug must be caught"
+        if: matrix.os == 'ubuntu-latest'
+        run: python tests/mutate.py

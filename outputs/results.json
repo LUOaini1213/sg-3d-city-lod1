@@ -1,0 +1,325 @@
+{
+  "status": "OK",
+  "area": {
+    "planning_area": "BISHAN",
+    "boundary_area_km2": 7.61
+  },
+  "snapshots": {
+    "current": "2026-11-06T09:18:06Z",
+    "previous": "2025-11-06T00:00:00Z"
+  },
+  "config": {
+    "hdb_town_code": "BH",
+    "storey_height_m": 3.0,
+    "default_height_m": 6.0,
+    "min_footprint_area_m2": 2.0,
+    "max_quarantine_pct": 2.0,
+    "plausible_storey_min_m": 2.0,
+    "plausible_storey_max_m": 6.0,
+    "max_height_m": 250.0,
+    "overlap_min_area_m2": 1.0,
+    "overlap_min_pct": 5.0,
+    "volume_rel_tol": 0.001,
+    "crs_roundtrip_tol_m": 0.001,
+    "cityjson_scale_m": 0.001,
+    "join_overlap_min": 0.5,
+    "join_spatial_min_iou": 0.5,
+    "change_geom_tol_m2": 1.0,
+    "change_cover_min": 0.5,
+    "excluded_building_values": [
+      "no",
+      "roof",
+      "bridge",
+      "construction",
+      "proposed",
+      "demolished",
+      "ruins"
+    ]
+  },
+  "inputs": {
+    "osm_elements_touching_area": 3755,
+    "outside_area": 6,
+    "excluded_by_type": {
+      "bridge": 1,
+      "construction": 10,
+      "no": 1,
+      "roof": 52
+    },
+    "excluded_total": 64,
+    "candidates": 3685
+  },
+  "buildings": 3683,
+  "footprint_area_ha": 144.6,
+  "building_coverage_pct": 19.0,
+  "height_source": {
+    "osm_height": {
+      "count": 8,
+      "pct": 0.2,
+      "area_pct": 0.8
+    },
+    "hdb_levels": {
+      "count": 285,
+      "pct": 7.7,
+      "area_pct": 25.4
+    },
+    "osm_levels": {
+      "count": 366,
+      "pct": 9.9,
+      "area_pct": 18.8
+    },
+    "default": {
+      "count": 3024,
+      "pct": 82.1,
+      "area_pct": 55.1
+    }
+  },
+  "explicit_height": {
+    "tagged": 54,
+    "valid": 8,
+    "rejected": 46,
+    "rejected_by_reason": {
+      "not_positive": 46
+    },
+    "zero_on_hdb_blocks": 43
+  },
+  "height_default_by_type": {
+    "yes": 1783,
+    "house": 987,
+    "terrace": 121,
+    "residential": 36,
+    "school": 32,
+    "(other values)": 65
+  },
+  "height_estimate_check": {
+    "n": 8,
+    "mean_error_m": -5.0,
+    "median_error_m": -0.5,
+    "mae_m": 5.0,
+    "max_abs_error_m": 19.0,
+    "n_exact_levels_x_storey": 4,
+    "median_m_per_storey": 3.25
+  },
+  "levels_agreement": {
+    "n": 173,
+    "exact": 162,
+    "within_1": 171,
+    "exact_pct": 93.6,
+    "within_1_pct": 98.8,
+    "mean_abs_diff_levels": 0.09,
+    "median_diff_levels": 0.0,
+    "max_abs_diff_levels": 4.0
+  },
+  "join": {
+    "hdb_rows_in_town": 293,
+    "matched_address": 266,
+    "matched_spatial": 19,
+    "matched_total": 285,
+    "address_rate_pct": 90.8,
+    "total_rate_pct": 97.3,
+    "unmatched": 8,
+    "unmatched_by_reason": {
+      "no_official_footprint_in_area": 1,
+      "no_osm_footprint_over_official_footprint": 1,
+      "one_osm_outline_covers_several_blocks": 6
+    },
+    "matched_rows_outside_town": 0,
+    "hdb_rows_with_several_osm_footprints": 0,
+    "osm_buildings_with_address": 2860,
+    "osm_buildings_joined": 285,
+    "address_join_check": {
+      "confirmed": 262,
+      "mismatch": 1,
+      "no_official_footprint": 3,
+      "checkable": 263,
+      "confirmed_pct": 99.6
+    },
+    "official_footprints_in_area": 289,
+    "footprint_agreement": {
+      "n_blocks": 263,
+      "median_iou": 0.954,
+      "p10_iou": 0.809,
+      "iou_good": 0.8,
+      "iou_good_pct": 91.3,
+      "median_centroid_offset_m": 0.35,
+      "official_covered_by_osm": 286,
+      "official_covered_by_osm_pct": 99.0
+    },
+    "address_conflict_examples": [
+      "OSM address 237A BISHAN STREET 23 vs HDB block 237A BISHAN ST 22",
+      "OSM address 24 JALAN TERUBOK vs HDB block 24 SIN MING RD",
+      "OSM address 235 BISHAN STREET 23 vs HDB block 235 BISHAN ST 22"
+    ]
+  },
+  "qa": {
+    "hard_found": 48,
+    "hard_fixed": 46,
+    "hard_quarantined": 2,
+    "warnings": 34,
+    "notes": 2632,
+    "by_check": [
+      {
+        "check": "duplicate_geometry",
+        "severity": "hard",
+        "action": "quarantined",
+        "count": 1
+      },
+      {
+        "check": "height_not_positive",
+        "severity": "hard",
+        "action": "fixed",
+        "count": 46
+      },
+      {
+        "check": "self_intersection",
+        "severity": "hard",
+        "action": "quarantined",
+        "count": 1
+      },
+      {
+        "check": "address_join_mismatch",
+        "severity": "warning",
+        "action": "flagged",
+        "count": 1
+      },
+      {
+        "check": "levels_disagree",
+        "severity": "warning",
+        "action": "flagged",
+        "count": 2
+      },
+      {
+        "check": "near_duplicate",
+        "severity": "warning",
+        "action": "flagged",
+        "count": 9
+      },
+      {
+        "check": "osm_footprint_spans_several_blocks",
+        "severity": "warning",
+        "action": "flagged",
+        "count": 2
+      },
+      {
+        "check": "overlap",
+        "severity": "warning",
+        "action": "flagged",
+        "count": 3
+      },
+      {
+        "check": "spatial_join_address_conflict",
+        "severity": "warning",
+        "action": "flagged",
+        "count": 11
+      },
+      {
+        "check": "unrecognised_building_value",
+        "severity": "warning",
+        "action": "flagged",
+        "count": 6
+      },
+      {
+        "check": "ring_orientation",
+        "severity": "note",
+        "action": "normalised",
+        "count": 2632
+      }
+    ],
+    "quarantine_pct": 0.05,
+    "counts": {
+      "duplicate_geometry": 1,
+      "height_not_positive": 46,
+      "self_intersection": 1,
+      "address_join_mismatch": 1,
+      "levels_disagree": 2,
+      "near_duplicate": 9,
+      "osm_footprint_spans_several_blocks": 2,
+      "overlap": 3,
+      "spatial_join_address_conflict": 11,
+      "unrecognised_building_value": 6,
+      "ring_orientation": 2632
+    }
+  },
+  "attribute_completeness": {
+    "address_pct": 77.7,
+    "osm_levels_pct": 14.9,
+    "any_levels_pct": 17.9,
+    "name_pct": 4.0,
+    "hdb_joined_pct": 7.7,
+    "required_attributes_pct": 100.0
+  },
+  "output_invariants": {
+    "buildings_checked": 3683,
+    "failures": 0,
+    "invariants": [
+      "closed_shell",
+      "crs_roundtrip",
+      "ground_faces_down",
+      "height_positive",
+      "positive_volume",
+      "required_attributes",
+      "roof_faces_up",
+      "unique_ids",
+      "volume_equals_area_x_height"
+    ],
+    "max_volume_rel_error": 1.27e-12,
+    "max_crs_roundtrip_m": 2.12e-09
+  },
+  "schema_validation": {
+    "schema": "CityJSON v2.0.2 (official JSON Schema)",
+    "schema_source": "https://github.com/cityjson/specs/blob/2.0.2/schemas/cityjson.min.schema.json",
+    "validator": "jsonschema (Draft 7), per-type branch",
+    "schema_valid": true,
+    "schema_errors": [],
+    "cjval": "valid",
+    "cjval_checks": {
+      "json_syntax": "ok",
+      "schema": "ok",
+      "extensions": "ok",
+      "parents_children_consistency": "ok",
+      "wrong_vertex_index": "ok",
+      "semantics_arrays": "ok",
+      "textures": "ok",
+      "materials": "ok",
+      "extra_root_properties": "ok",
+      "duplicate_vertices": "ok",
+      "unused_vertices": "ok"
+    }
+  },
+  "outputs": {
+    "cityjson": {
+      "file": "bishan_lod1.city.json",
+      "city_objects": 3694,
+      "vertices": 54276,
+      "bytes": 4101563
+    },
+    "glb": {
+      "file": "bishan_lod1.glb",
+      "vertices": 61256,
+      "triangles": 107956,
+      "bytes": 2276612
+    }
+  },
+  "changes": {
+    "buildings_previous": 3698,
+    "buildings_current": 3683,
+    "added_new": 28,
+    "added_new_area_m2": 11847.4,
+    "added_remapped": 12,
+    "removed_gone": 50,
+    "removed_gone_area_m2": 19332.1,
+    "removed_remapped": 5,
+    "geometry_changed": 157,
+    "height_changed": 54,
+    "attributes_changed": 121,
+    "version_only": 30,
+    "unchanged": 3409
+  },
+  "previous_snapshot_qa": {
+    "buildings": 3698,
+    "hard_found": 40,
+    "hard_fixed": 38,
+    "hard_quarantined": 2,
+    "warnings": 31,
+    "notes": 2628
+  }
+}

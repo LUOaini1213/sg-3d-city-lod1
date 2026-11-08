@@ -1,0 +1,48 @@
+# Pipeline configuration for one planning area. Every assumption the pipeline makes is a value in this file,
+# so the README can quote it and a reviewer can change it in one place.
+
+[area]
+# PLN_AREA_N value in URA's Master Plan 2019 Planning Area Boundary (No Sea) layer on data.gov.sg.
+planning_area = "BISHAN"
+slug = "bishan"
+# HDB's own town code in HDB Property Information (bldg_contract_town). HDB towns and URA planning areas are drawn
+# separately; the join report checks how well they line up for this area.
+hdb_town_code = "BH"
+
+[osm]
+# building=* values left out of the LOD1 model. Roof-only structures and link bridges are open or elevated, so a
+# ground-to-top extrusion would misrepresent them; construction sites are not buildings yet.
+exclude_building_values = ["no", "roof", "bridge", "construction", "proposed", "demolished", "ruins"]
+
+[snapshots]
+# OpenStreetMap snapshots. "current" is whatever Overpass serves at fetch time (its osm_base timestamp is recorded
+# in data/sources.json); "previous" is an Overpass attic query at a fixed date, used for change detection.
+previous_date = "2025-11-06T00:00:00Z"
+
+[heights]
+# Storey height used to turn a number of levels into a height. 3.0 m is a common convention in OSM 3D renderers;
+# it is an assumption, not an HDB specification. The pipeline reports how well it fits buildings that also carry an
+# explicit OSM height, and what the data itself suggests.
+storey_height_m = 3.0
+# Height given to buildings with neither a height nor a number of levels. Every such building is flagged
+# (height_source = "default").
+default_height_m = 6.0
+# Plausibility band for metres per storey when a building has both a height and a level count.
+plausible_storey_min_m = 2.0
+plausible_storey_max_m = 6.0
+# Hard ceiling for any building height in this area (m). Anything above it is treated as a data error.
+max_height_m = 250.0
+
+[qa]
+# Footprints smaller than this (m^2, in SVY21) are quarantined as slivers.
+min_footprint_area_m2 = 2.0
+# Two footprints are reported as overlapping when the shared area exceeds both thresholds.
+overlap_min_area_m2 = 1.0
+overlap_min_fraction = 0.05
+# The run aborts if more than this share of input buildings ends up quarantined.
+max_quarantine_fraction = 0.02
+# Output invariants.
+volume_rel_tol = 0.001
+crs_roundtrip_tol_m = 0.001
+# CityJSON vertex quantisation (m).
+cityjson_scale_m = 0.001

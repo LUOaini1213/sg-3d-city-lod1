@@ -1,0 +1,9 @@
+blk_no,street,max_floor_lvl,year_completed,reason,detail
+23A,SIN MING RD,2,1999,no_osm_footprint_over_official_footprint,
+446,BRIGHT HILL DR,10,1988,one_osm_outline_covers_several_blocks,way/117039996 (- -)
+447,BRIGHT HILL DR,23,1989,one_osm_outline_covers_several_blocks,way/117039996 (- -)
+448,BRIGHT HILL DR,12,1988,one_osm_outline_covers_several_blocks,way/117039996 (- -)
+452,SIN MING AVE,4,1988,one_osm_outline_covers_several_blocks,way/117039991 (- -)
+453,SIN MING AVE,17,1988,one_osm_outline_covers_several_blocks,way/117039991 (- -)
+454,SIN MING AVE,12,1988,one_osm_outline_covers_several_blocks,way/117039991 (- -)
+535,BISHAN ST 13,1,2026,no_official_footprint_in_area,

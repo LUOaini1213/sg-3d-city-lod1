@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Raw downloads stay local: they are re-fetched by `python -m lod1.fetch` and pinned by SHA-256 in data/sources.json.
+data/raw/
+# Scratch output of the mutation runner.
+.mutation/
+# Local editor / preview settings.
+.claude/

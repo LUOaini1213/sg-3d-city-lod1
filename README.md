@@ -1,0 +1,330 @@
+<!-- README.md is generated from docs/README.template.md by `python -m lod1.readme`. Edit the template, not README.md. -->
+# sg-3d-city-lod1
+
+A reproducible open-data pipeline that builds an **LOD1 3D city model of the Bishan planning area
+in Singapore** (7.61 km²): building footprints from OpenStreetMap, storey counts from HDB
+Property Information, explicit data-quality checks at every step, and a CityJSON 2.0 model that passes the official
+schema.
+
+> **Personal project on public data.** It is not URA's 3D city model, not Virtual Singapore, and not produced for or
+> endorsed by any agency. All inputs are open data; their licences are listed under
+> [Data and licences](#data-and-licences).
+
+The interesting part is not the extrusion, which is simple, but the checks around it: which inputs can be trusted,
+how much of the model rests on an assumption, and what changed between two snapshots. Every number below is
+filled in from `outputs/results.json` (written by the pipeline); `tests/test_readme.py` fails if this file and that
+JSON disagree.
+
+![Height source per building](outputs/figures/height_source_map.png)
+
+## Results
+
+OSM snapshot 2026-11-06 (Overpass `osm_base` 2026-11-06T09:18:06Z); HDB Property
+Information as published on 2026-10-08.
+
+| | |
+|---|---|
+| Buildings in the model | 3,683 |
+| Footprint area | 144.6 ha (19.0% of the planning area) |
+| OSM building elements touching the area | 3,755 (6 outside the boundary, 64 excluded by type, 2 quarantined) |
+| HDB blocks of the town joined to a footprint | 285 of 293 (97.3%): 266 by address (90.8%), 19 by the spatial fallback |
+| Address joins confirmed by HDB's own footprints | 262 of 263 checkable (99.6%) |
+| Attribute completeness | address 77.7%, storey count (OSM or HDB) 17.9%, name 4.0%, required model attributes 100.0% |
+| QA hard errors found | 48: 46 fixed by a documented fallback, 2 quarantined |
+| Output invariants (closed solids, outward normals, volume = area × height, CRS round trip, ...) | 0 failures over 3,683 buildings |
+| CityJSON v2.0.2 JSON Schema (`jsonschema`) / cjval | valid / valid |
+
+### Where the heights come from
+
+| `height_source` | Buildings | Share of buildings | Share of footprint area |
+|---|---:|---:|---:|
+| `osm_height`: OSM `height` tag | 8 | 0.2% | 0.8% |
+| `hdb_levels`: HDB `max_floor_lvl` × 3.0 m | 285 | 7.7% | 25.4% |
+| `osm_levels`: OSM `building:levels` × 3.0 m | 366 | 9.9% | 18.8% |
+| `default`: 6.0 m, flagged | 3,024 | 82.1% | 55.1% |
+
+The honest headline is the last row: **82.1% of buildings have no height information
+in open data and carry a flagged default.** By OSM building type, the default-height buildings are mostly:
+
+| building | buildings |
+|---|---|
+| yes | 1783 |
+| house | 987 |
+| terrace | 121 |
+| residential | 36 |
+| school | 32 |
+| (other values) | 65 |
+
+HDB blocks get their height from HDB's own storey counts.
+
+- **Explicit heights are rare and partly wrong.** 54 buildings carry an OSM `height`
+  tag; 46 of them say the height is zero
+  (43 of these are HDB blocks). The pipeline rejects them as hard errors
+  and falls back to the next source, leaving 8 usable explicit heights.
+- **The levels-based estimate cannot be validated against them.** For the 8
+  buildings with both an explicit height and a level count, levels × 3.0 m has a mean
+  error of -5.0 m, median -0.5 m,
+  mean absolute error 5.0 m and worst case 19.0 m
+  (the data imply a median of 3.25 m per storey). But
+  4 of the 8 explicit heights are
+  *exactly* levels × 3.0 m, so they were most likely typed in from the level count: the
+  sample is too small and too circular to support the storey-height assumption. Rows: `outputs/height_estimate_check.csv`.
+- **Storey counts agree across sources.** Where a block has both OSM `building:levels` and HDB `max_floor_lvl`
+  (173 buildings), they are identical in 93.6% of cases and
+  within one storey in 98.8%; the largest gap is
+  4.0 storeys.
+
+### Joining HDB blocks to OSM footprints
+
+The universe is every row of HDB Property Information whose town code is `BH`
+(293 blocks). The first pass joins on the normalised address (`BISHAN ST` = `Bishan Street`);
+the second pass is a spatial fallback through HDB's *Existing Building* footprints, which carry the block number.
+
+| Outcome | Blocks |
+|---|---:|
+| Joined by address | 266 |
+| Joined by the spatial fallback | 19 |
+| Not joined | 8 |
+
+The 8 blocks that were not joined (`outputs/hdb_join_unmatched.csv`):
+
+| blk_no | street | max_floor_lvl | year_completed | reason |
+|---|---|---|---|---|
+| 23A | SIN MING RD | 2 | 1999 | no_osm_footprint_over_official_footprint |
+| 446 | BRIGHT HILL DR | 10 | 1988 | one_osm_outline_covers_several_blocks |
+| 447 | BRIGHT HILL DR | 23 | 1989 | one_osm_outline_covers_several_blocks |
+| 448 | BRIGHT HILL DR | 12 | 1988 | one_osm_outline_covers_several_blocks |
+| 452 | SIN MING AVE | 4 | 1988 | one_osm_outline_covers_several_blocks |
+| 453 | SIN MING AVE | 17 | 1988 | one_osm_outline_covers_several_blocks |
+| 454 | SIN MING AVE | 12 | 1988 | one_osm_outline_covers_several_blocks |
+| 535 | BISHAN ST 13 | 1 | 2026 | no_official_footprint_in_area |
+
+- `one_osm_outline_covers_several_blocks`: OSM draws some groups of linked HDB blocks as a single outline. The
+  pipeline does not split it, so that outline keeps an OSM-levels or default height.
+- `no_official_footprint_in_area`: HDB's footprint layer has no footprint with this block number in the area.
+- `no_osm_footprint_over_official_footprint`: no OSM building sits on HDB's footprint of the block.
+- The spatial fallback also exposed 11 OSM buildings whose
+  address names a different street from HDB's record for the block at that location, e.g.
+  `OSM address 237A BISHAN STREET 23 vs HDB block 237A BISHAN ST 22`. They are joined to the HDB block and flagged.
+
+**Independent check of the join.** HDB's footprint layer was not used by the first pass, so it can test it: of the
+address-joined footprints with an official footprint for that block number, 99.6%
+overlap it (1 mismatch, listed in `outputs/hdb_join_mismatches.csv`).
+The same layer measures how well OSM outlines match HDB's: median IoU 0.954
+over 263 address-joined blocks, 91.3% at
+IoU ≥ 0.8, median centroid offset 0.35 m; and
+99.0% of HDB's 289
+footprints in the area are at least half covered by OSM buildings.
+
+### QA findings
+
+Severity **hard** = would put a wrong or invalid object into the model; **warning** = kept and flagged;
+**note** = a representation-only normalisation. Per-object listing: `outputs/qa_report.md` / `qa_report.json`.
+
+| check | severity | action | count |
+|---|---|---|---|
+| duplicate_geometry | hard | quarantined | 1 |
+| height_not_positive | hard | fixed | 46 |
+| self_intersection | hard | quarantined | 1 |
+| address_join_mismatch | warning | flagged | 1 |
+| levels_disagree | warning | flagged | 2 |
+| near_duplicate | warning | flagged | 9 |
+| osm_footprint_spans_several_blocks | warning | flagged | 2 |
+| overlap | warning | flagged | 3 |
+| spatial_join_address_conflict | warning | flagged | 11 |
+| unrecognised_building_value | warning | flagged | 6 |
+| ring_orientation | note | normalised | 2632 |
+
+- `height_not_positive`: the zero heights described above.
+- `self_intersection`, `duplicate_geometry`: left out of the model (0.05% of candidates; the run
+  aborts above 2.0%).
+- `ring_orientation`: OSM has no winding convention; CityJSON does, so rings are re-oriented.
+- `unrecognised_building_value`: `building=*` values not documented on the OSM wiki, including a typo (`schol`).
+
+### Change detection between two OSM snapshots
+
+The same pipeline ran on an Overpass *attic* snapshot of 2025-11-06 and the result was
+compared building by building (`outputs/changes.json`). An OSM id that disappears is not necessarily a demolition:
+mappers re-draw outlines under new ids, so added and removed buildings are split by whether the other snapshot
+already covers at least 50% of the footprint.
+
+| Change | Buildings |
+|---|---:|
+| Previous snapshot | 3,698 |
+| Current snapshot | 3,683 |
+| New footprint on previously empty ground | 28 (11,847 m²) |
+| Footprint gone, ground now empty | 50 (19,332 m²) |
+| Re-drawn under a new id (added / removed side) | 12 / 5 |
+| Same id, footprint changed by ≥ 1.0 m² | 157 |
+| Same id, model height changed | 54 |
+| Same id, modelled tag changed | 121 |
+| Same id, new OSM version, nothing modelled changed | 30 |
+| Unchanged | 3,409 |
+
+These are changes in the *map*, not verified changes on the ground.
+
+## Outputs
+
+| File | What |
+|---|---|
+| `outputs/bishan_lod1.city.json` | CityJSON 2.0, SVY21 (EPSG:3414), LOD1 `Solid`s with `GroundSurface` / `RoofSurface` / `WallSurface` semantics; 54,276 shared vertices |
+| `outputs/bishan_lod1.glb` | glTF 2.0 binary for quick viewing, coloured by `height_source` (107,956 triangles) |
+| `outputs/bishan_footprints_wgs84.geojson` | the original WGS84 footprints with the same attributes (GitHub renders it as a map) |
+| `outputs/results.json` | every number in this README |
+| `outputs/qa_report.md`, `qa_report.json` | QA findings, per object |
+| `outputs/changes.json` | change detection, with ids |
+| `outputs/hdb_join_unmatched.csv`, `hdb_join_mismatches.csv`, `height_estimate_check.csv` | the rows behind the join and height checks |
+
+Each `Building` carries `osm_id`, `height_m`, `height_source`, `footprint_area_m2`, the OSM address, and, when
+joined, `hdb_blk_no`, `hdb_street`, `hdb_max_floor_lvl`, `hdb_join` (`address` / `spatial`) and
+`yearOfConstruction`; `qa_flags` lists any warnings. A footprint made of disjoint parts becomes a `Building` with
+`BuildingPart` children, because CityJSON does not allow a `MultiSolid` on a `Building`.
+
+To look at the model: drop the `.city.json` into [ninja](https://ninja.cityjson.org/) or the `.glb` into any glTF
+viewer, or serve the repository root (`python -m http.server`) and open `/viewer/`, a minimal three.js page.
+
+## How to run
+
+Python 3.11. Everything after the fetch step is offline.
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip ...
+export PYTHONPATH=src                            # Windows PowerShell: $env:PYTHONPATH="src"
+
+python -m lod1.pipeline      # data/derived/ -> outputs/  (offline, about a minute)
+python -m lod1.figures       # outputs/figures/height_source_map.png
+python -m lod1.readme        # README.md and docs/sources.md from the templates and outputs
+python -m pytest -q tests    # unit, invariant, end-to-end and README checks
+python tests/mutate.py       # mutation test of the test suite (about 20 pytest runs)
+
+# Refresh the inputs (online): downloads into data/raw/ (git-ignored) and rewrites data/sources.json
+python -m lod1.fetch
+python -m lod1.prepare       # data/raw/ -> data/derived/ (the small committed inputs)
+```
+
+The pipeline exits with a non-zero status and writes a `FAILED` QA report when a gate trips: more than
+2.0% of candidate buildings quarantined, any output invariant failing, ambiguous HDB
+keys, or a schema error.
+
+## Method
+
+**Inputs.** `lod1.fetch` downloads the URA Master Plan 2019 planning-area boundary, HDB Property Information and
+HDB Existing Building from data.gov.sg, and every `building=*` way and multipolygon relation in the area's bounding
+box from the Overpass API, once live and once as an attic query at 2025-11-06T00:00:00Z. `lod1.prepare` cuts
+them down to the area and writes the compact inputs in `data/derived/`.
+
+**Footprints and QA.** Ways and multipolygon relations are assembled into polygons (split outer rings are joined
+end to end, holes assigned to their outer ring). A building belongs to the area when a point inside its footprint
+lies inside the URA boundary. Buildings tagged `no`, `roof`, `bridge`, `construction`, `proposed`, `demolished`, `ruins` are left
+out: roofs and link bridges are open or elevated, so a ground-to-top extrusion would misrepresent them, and the
+rest are not standing buildings. Footprints are reprojected with pyproj from WGS84 to SVY21 (EPSG:3414), snapped
+to the 0.001 m CityJSON grid, then checked: closed rings, minimum
+2.0 m², GEOS validity (self-intersections), duplicate ids, identical footprints,
+overlaps (≥ 1.0 m² and ≥ 5.0% of the smaller footprint),
+unrecognised building values, and ring orientation.
+
+**HDB join.** Street names are normalised on both sides (upper case, punctuation removed, HDB abbreviations such
+as `ST`, `AVE`, `DR`, `JLN`, `UPP` expanded; a leading `ST` means *Saint*), block numbers lose leading zeros. The second pass
+assigns each still-unjoined OSM footprint to the official HDB footprint it overlaps most (at least
+50% of the smaller area) and accepts a block when those OSM footprints cover it with
+IoU ≥ 0.5. Block numbers must be unique within the town and among the official
+footprints in the area; the run aborts otherwise.
+
+**Heights.** Priority: a plausible OSM `height` (above zero and at most 250.0 m), HDB
+`max_floor_lvl` × 3.0 m, OSM `building:levels` × 3.0 m, and
+finally 6.0 m with a flag. 3.0 m per storey is a common
+convention in OSM 3D renderers, not an HDB specification. Explicit heights outside
+2.0–6.0 m per storey and OSM/HDB level counts
+more than one storey apart are flagged.
+
+**Model.** Each footprint is extruded from a flat ground plane to its height into one closed `Solid`: a ground surface (exterior
+ring reversed, so the normal points down), a roof surface and one wall quad per edge, holes included, with vertices
+shared through a single integer vertex list. The written CityJSON is then checked as a whole: every shell is
+manifold and consistently oriented (each directed edge appears once and its reverse once), the signed volume is
+positive, ground normals point down and roof normals up, the volume equals footprint area × height within a
+relative 0.001 (largest error seen: 1.27e-12), and
+SVY21 → WGS84 → SVY21 returns every vertex within 0.001 m (largest:
+2.12e-09 m). Schema validation uses the official CityJSON v2.0.2 JSON Schema
+(committed, CC0) with `jsonschema`, and cjval through its Python binding `cjvalpy`, which also checks vertex
+indices, semantics arrays, parent/child links and duplicate or unused vertices.
+
+**Change detection.** Both snapshots go through the same QA, join and heights; buildings are matched by OSM id,
+and ids present in only one snapshot are split into real additions/removals and re-drawn outlines by footprint
+coverage.
+
+## Tests
+
+`python -m pytest -q tests` runs offline on committed data (a guard fails any test that opens a network
+connection): address normalisation,
+tag parsing and ring assembly; each QA defect planted in a synthetic footprint; height priority and the join on
+hand-built cases; geometry invariants (volume = area × height for an L-shape with a hole, closed and consistently
+oriented shells, outward wall normals probed against the footprint, SVY21 false origin, CRS round trip); schema
+validation, including that the per-type check agrees with the full schema on good and broken documents; GLB read
+back; an end-to-end run on a real sample that must be byte-for-byte reproducible and must abort when footprints
+are corrupted; and this README against `outputs/results.json`.
+
+**Mutation test of the tests** (`tests/mutate.py`): 20 deliberate bugs (wrong ground orientation,
+volume formula off, sliver threshold too small, height of zero accepted, OSM levels beating HDB levels, a leading
+`ST` read as *Street*, a too-loose spatial join, swapped lat/lon in the inverse transform, a loose invariant
+tolerance, and so on) are planted one at a time in a copy of the repository, after the unmodified suite has passed
+there (100 tests; the checks that only compare committed files with each other are skipped in the
+copy). Killed: **20 of 20**. Details: `outputs/mutation_report.json`.
+
+CI (GitHub Actions) installs the pinned requirements, runs the tests, re-runs the pipeline from `data/derived/` and
+checks that the results match the committed ones, and runs the mutation test.
+
+## Limitations
+
+- **Most heights are assumptions.** 82.1% of buildings carry the flagged default and
+  the levels-based heights rest on 3.0 m per storey. The model is fit for massing and
+  coverage questions, not for anything that needs real heights (shadow, sky view, floor area).
+- **No terrain.** Buildings stand on a flat ground plane and heights are above ground; there is no vertical datum. Roof
+  structures, void decks, `building:min_level` and other vertical detail of LOD2 and above are ignored.
+- **Explicit-height validation is weak**: 8 buildings, 4
+  of them circular; see above.
+- **HDB town vs planning area.** The join universe is HDB's town code, which is drawn separately from URA's
+  planning-area boundary.
+- **Multi-block outlines** stay unjoined rather than being split with HDB's footprints.
+- **The previous snapshot** is joined to the current HDB table, so a height change between snapshots can come
+  from a join that only succeeds now.
+- **Change detection sees the map, not the ground.**
+- **cjval** runs where `cjvalpy` publishes wheels (Windows, macOS). CI runs on Linux and Windows; cjval runs in
+  the Windows job, the JSON Schema check in both.
+
+## Data and licences
+
+| Input | Publisher | Licence | Committed here |
+|---|---|---|---|
+| Building footprints and tags | OpenStreetMap contributors via Overpass API | ODbL 1.0 | compact extract for the area, both snapshots (`data/derived/bishan_osm_*.json`) |
+| HDB Property Information (`d_17f5382f26140b1fdae0ba2ef6239d2f`) | Housing & Development Board, data.gov.sg | Singapore Open Data Licence v1.0 | rows for the area's town and its OSM streets |
+| HDB Existing Building (`d_16b157c52ed637edd6ba1232e026258d`) | Housing & Development Board, data.gov.sg | Singapore Open Data Licence v1.0 | footprints touching the area |
+| Master Plan 2019 Planning Area Boundary (No Sea) (`d_4765db0e87b9c86336792efe8a1f7a66`) | Urban Redevelopment Authority, data.gov.sg | Singapore Open Data Licence v1.0 | the area's polygon |
+| CityJSON v2.0.2 JSON Schema | cityjson/specs | CC0-1.0 | `schemas/` |
+
+Full source list with URLs, retrieval times and SHA-256: [docs/sources.md](docs/sources.md). The data.gov.sg
+metadata API returns no per-dataset licence field; data.gov.sg publishes its datasets under the Singapore Open
+Data Licence v1.0, which allows redistribution with attribution.
+
+- **Code** is MIT ([LICENSE](LICENSE)).
+- **Data in `data/derived/` and `outputs/` is not MIT.** The model, GLB and GeoJSON are derived from OpenStreetMap
+  and are therefore shared under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/):
+  © OpenStreetMap contributors. They also contain information from HDB Property Information, HDB Existing
+  Building and the URA Master Plan 2019 Planning Area Boundary, accessed from data.gov.sg (dates in
+  `docs/sources.md`), made available under the terms of the
+  [Singapore Open Data Licence version 1.0](https://data.gov.sg/open-data-licence).
+- Raw downloads (`data/raw/`) are not committed; `python -m lod1.fetch` re-creates them.
+
+## Repository layout
+
+```
+config/bishan.toml          every assumption and threshold
+src/lod1/                   fetch, prepare, osm, address, buildings, join, heights, extrude, cityjson, gltf,
+                            changes, qa, report, pipeline, figures, readme
+data/derived/               small committed inputs (see Data and licences)
+data/sources.json           provenance manifest (URL, dataset id, retrieval time, SHA-256)
+outputs/                    model, reports, results.json, mutation_report.json, figures/
+schemas/cityjson-2.0.2/     official CityJSON schema
+tests/                      pytest suite and mutate.py
+docs/                       README template and generated sources.md
+```

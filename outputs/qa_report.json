@@ -1,0 +1,655 @@
+{
+ "status": "OK",
+ "error": null,
+ "summary": {
+  "hard_found": 48,
+  "hard_fixed": 46,
+  "hard_quarantined": 2,
+  "warnings": 34,
+  "notes": 2632,
+  "by_check": [
+   {
+    "check": "duplicate_geometry",
+    "severity": "hard",
+    "action": "quarantined",
+    "count": 1
+   },
+   {
+    "check": "height_not_positive",
+    "severity": "hard",
+    "action": "fixed",
+    "count": 46
+   },
+   {
+    "check": "self_intersection",
+    "severity": "hard",
+    "action": "quarantined",
+    "count": 1
+   },
+   {
+    "check": "address_join_mismatch",
+    "severity": "warning",
+    "action": "flagged",
+    "count": 1
+   },
+   {
+    "check": "levels_disagree",
+    "severity": "warning",
+    "action": "flagged",
+    "count": 2
+   },
+   {
+    "check": "near_duplicate",
+    "severity": "warning",
+    "action": "flagged",
+    "count": 9
+   },
+   {
+    "check": "osm_footprint_spans_several_blocks",
+    "severity": "warning",
+    "action": "flagged",
+    "count": 2
+   },
+   {
+    "check": "overlap",
+    "severity": "warning",
+    "action": "flagged",
+    "count": 3
+   },
+   {
+    "check": "spatial_join_address_conflict",
+    "severity": "warning",
+    "action": "flagged",
+    "count": 11
+   },
+   {
+    "check": "unrecognised_building_value",
+    "severity": "warning",
+    "action": "flagged",
+    "count": 6
+   },
+   {
+    "check": "ring_orientation",
+    "severity": "note",
+    "action": "normalised",
+    "count": 2632
+   }
+  ]
+ },
+ "findings": [
+  {
+   "check": "address_join_mismatch",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/1376918119",
+   "detail": "official footprint of block 450 overlaps only 19%"
+  },
+  {
+   "check": "duplicate_geometry",
+   "severity": "hard",
+   "action": "quarantined",
+   "object_id": "way/587044996",
+   "detail": "identical footprint to way/466388604"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103018865",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103018867",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103018871",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103018872",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103018876",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103018888",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103025915",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103145978",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103406722",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/103406723",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104009492",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104009493",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104009502",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104009505",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740110",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740111",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740112",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740113",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740114",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740503",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740504",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740608",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740609",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740610",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104740760",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/104784422",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/117042742",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066475",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066486",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066488",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066490",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066492",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066494",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066498",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066499",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066501",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066502",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066503",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066504",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066505",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066506",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066507",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/170066508",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/219683392",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/504335057",
+   "detail": "height='0'"
+  },
+  {
+   "check": "height_not_positive",
+   "severity": "hard",
+   "action": "fixed",
+   "object_id": "way/620515713",
+   "detail": "height='0'"
+  },
+  {
+   "check": "levels_disagree",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/103974222",
+   "detail": "OSM building:levels=25, HDB max_floor_lvl=21"
+  },
+  {
+   "check": "levels_disagree",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/1219252086",
+   "detail": "OSM building:levels=36, HDB max_floor_lvl=33"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "relation/8285727",
+   "detail": "way/466388604: 338.7 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/1025757369",
+   "detail": "way/1025757377: 211.5 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/1025757369",
+   "detail": "way/1025757378: 169.9 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/117035196",
+   "detail": "way/906081485: 1601.9 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/725367434",
+   "detail": "way/725367436: 138.3 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/725367434",
+   "detail": "way/725367435: 316.1 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/824534380",
+   "detail": "way/1025757369: 607.3 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/824534381",
+   "detail": "way/1025757369: 596.0 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "near_duplicate",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/824534382",
+   "detail": "way/1025757369: 611.6 m2 shared (100% of the smaller)"
+  },
+  {
+   "check": "osm_footprint_spans_several_blocks",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/117039991",
+   "detail": "overlaps official footprints of blocks 454, 453, 452"
+  },
+  {
+   "check": "osm_footprint_spans_several_blocks",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/117039996",
+   "detail": "overlaps official footprints of blocks 446, 448, 447"
+  },
+  {
+   "check": "overlap",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "relation/8285727",
+   "detail": "way/596193755: 13.5 m2 shared (34% of the smaller)"
+  },
+  {
+   "check": "overlap",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/117035196",
+   "detail": "way/906081486: 1193.6 m2 shared (91% of the smaller)"
+  },
+  {
+   "check": "overlap",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/790617689",
+   "detail": "way/790618004: 145.3 m2 shared (68% of the smaller)"
+  },
+  {
+   "check": "self_intersection",
+   "severity": "hard",
+   "action": "quarantined",
+   "object_id": "relation/8406992",
+   "detail": "Self-intersection[27888.469 37970.706]"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/104009491",
+   "detail": "OSM address 237A BISHAN STREET 23 vs HDB block 237A BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/157675860",
+   "detail": "OSM address 24 JALAN TERUBOK vs HDB block 24 SIN MING RD"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/170066214",
+   "detail": "OSM address 235 BISHAN STREET 23 vs HDB block 235 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/170067538",
+   "detail": "OSM address 258 BISHAN STREET 24 vs HDB block 258 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/170067542",
+   "detail": "OSM address 257 BISHAN STREET 24 vs HDB block 257 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/170067543",
+   "detail": "OSM address 259 BISHAN STREET 24 vs HDB block 259 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/170067555",
+   "detail": "OSM address 260 BISHAN STREET 24 vs HDB block 260 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/504335055",
+   "detail": "OSM address 236 BISHAN STREET 23 vs HDB block 236 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/504335056",
+   "detail": "OSM address 237 BISHAN STREET 23 vs HDB block 237 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/824540938",
+   "detail": "OSM address 292 BISHAN STREET 24 vs HDB block 292 BISHAN ST 22"
+  },
+  {
+   "check": "spatial_join_address_conflict",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/824540939",
+   "detail": "OSM address 293 BISHAN STREET 24 vs HDB block 293 BISHAN ST 22"
+  },
+  {
+   "check": "unrecognised_building_value",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/1443178280",
+   "detail": "building='utility'"
+  },
+  {
+   "check": "unrecognised_building_value",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/1443178307",
+   "detail": "building='utility'"
+  },
+  {
+   "check": "unrecognised_building_value",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/1551714110",
+   "detail": "building='schol'"
+  },
+  {
+   "check": "unrecognised_building_value",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/585347591",
+   "detail": "building='security'"
+  },
+  {
+   "check": "unrecognised_building_value",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/587735110",
+   "detail": "building='gateway'"
+  },
+  {
+   "check": "unrecognised_building_value",
+   "severity": "warning",
+   "action": "flagged",
+   "object_id": "way/587735111",
+   "detail": "building='seasonal'"
+  }
+ ]
+}

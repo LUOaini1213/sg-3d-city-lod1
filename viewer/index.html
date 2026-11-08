@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bishan LOD1 viewer</title>
+<style>
+  :root { --surface: #fcfcfb; --ink: #0b0b0b; --muted: #52514e; }
+  html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink);
+               font: 13px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #info { position: absolute; top: 8px; left: 8px; right: 8px; max-width: 560px; background: #fcfcfbe6;
+          padding: 8px 10px; border-radius: 6px; }
+  #info small { color: var(--muted); }
+  .k { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 8px; border-radius: 2px;
+       vertical-align: -1px; }
+  #status { color: var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="info">
+  <strong>LOD1 buildings, Bishan planning area</strong> &mdash; colour = height source:<br>
+  <span class="k" style="background:#2a78d6"></span>OSM height tag
+  <span class="k" style="background:#eb6834"></span>HDB storeys
+  <span class="k" style="background:#1baf7a"></span>OSM levels
+  <span class="k" style="background:#9a9994"></span>default (flagged)<br>
+  <small>Drag to orbit, scroll to zoom. Footprints &copy; OpenStreetMap contributors (ODbL); storeys: HDB Property
+  Information (Singapore Open Data Licence). Personal project on open data, not an official model.</small>
+  <div id="status">loading ../outputs/bishan_lod1.glb ...</div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xfcfcfb);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 1, 50000);
+camera.position.set(-2200, 1800, 2600);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9994, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(0.6, 1.0, 0.4);
+scene.add(sun);
+
+const status = document.getElementById("status");
+new GLTFLoader().load("../outputs/bishan_lod1.glb", (gltf) => {
+  scene.add(gltf.scene);
+  const box = new THREE.Box3().setFromObject(gltf.scene);
+  controls.target.copy(box.getCenter(new THREE.Vector3()));
+  status.textContent = "";
+}, undefined, (err) => {
+  status.textContent = "Could not load the model. Serve the repository root over HTTP " +
+    "(python -m http.server) and open /viewer/.";
+  console.error(err);
+});
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
