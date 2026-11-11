@@ -48,6 +48,13 @@ DATAGOV = {
         "title": "HDB Existing Building",
         "publisher": "Housing & Development Board",
     },
+    # Used by the PostGIS layer only (buildings per subzone); the LOD1 pipeline does not read it.
+    "planning_subzone_boundary": {
+        "file": "mp2019_subzone.geojson",
+        "dataset_id": "d_8594ae9ff96d0c708bc2af633048edfb",
+        "title": "Master Plan 2019 Subzone Boundary (No Sea)",
+        "publisher": "Urban Redevelopment Authority",
+    },
 }
 
 

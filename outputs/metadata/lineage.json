@@ -1,0 +1,435 @@
+{
+ "standard": "ISO 19115-1:2014 lineage (LI_Lineage: LI_Source, LI_ProcessStep), edges named after W3C PROV-DM (used / wasGeneratedBy)",
+ "sources": [
+  {
+   "id": "hdb_existing_building",
+   "url": "https://data.gov.sg/datasets/d_16b157c52ed637edd6ba1232e026258d/view",
+   "retrieved_utc": "2026-11-06T09:20:34Z",
+   "raw_file": "data/raw/hdb_existing_building.geojson",
+   "sha256": "7c987511548de3a82da403cabca02702031e02ade8703a9e401417883dfeb702",
+   "licence": "SODL-1.0",
+   "publisher": "Housing & Development Board"
+  },
+  {
+   "id": "hdb_property",
+   "url": "https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view",
+   "retrieved_utc": "2026-11-06T09:18:24Z",
+   "raw_file": "data/raw/hdb_property_information.csv",
+   "sha256": "d528ea2d6fc3f57ab4c8199ed15ea5eaac0109fe659e09ef91910dfe417af2eb",
+   "licence": "SODL-1.0",
+   "publisher": "Housing & Development Board"
+  },
+  {
+   "id": "osm_current",
+   "url": "https://overpass-api.de/api/interpreter",
+   "retrieved_utc": "2026-11-06T09:18:35Z",
+   "raw_file": "data/raw/osm_buildings_current.json",
+   "sha256": "a7c05528ec4466ff3a7f4367ff7976c8d8fa6634a4a8e98663f67d7606bd8d93",
+   "licence": "ODbL-1.0",
+   "publisher": "OpenStreetMap contributors"
+  },
+  {
+   "id": "osm_previous",
+   "url": "https://overpass-api.de/api/interpreter",
+   "retrieved_utc": "2026-11-06T09:21:07Z",
+   "raw_file": "data/raw/osm_buildings_previous.json",
+   "sha256": "72082c810e6fc4544f31a7f48db62c654c45be8bc02f2c26c6c4b1d958b51809",
+   "licence": "ODbL-1.0",
+   "publisher": "OpenStreetMap contributors"
+  },
+  {
+   "id": "planning_area_boundary",
+   "url": "https://data.gov.sg/datasets/d_4765db0e87b9c86336792efe8a1f7a66/view",
+   "retrieved_utc": "2026-11-06T09:18:23Z",
+   "raw_file": "data/raw/mp2019_planning_area.geojson",
+   "sha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc",
+   "licence": "SODL-1.0",
+   "publisher": "Urban Redevelopment Authority"
+  },
+  {
+   "id": "planning_subzone_boundary",
+   "url": "https://data.gov.sg/datasets/d_8594ae9ff96d0c708bc2af633048edfb/view",
+   "retrieved_utc": "2026-11-08T19:12:56Z",
+   "raw_file": "data/raw/mp2019_subzone.geojson",
+   "sha256": "77e30aa02b1784b649d9b6f23e3b2ebb825af787de554f3a3fb76bbee3013c42",
+   "licence": "SODL-1.0",
+   "publisher": "Urban Redevelopment Authority"
+  },
+  {
+   "id": "facade_bim_ifc",
+   "url": "https://github.com/LUOaini1213/facade-bim/blob/fac01b7f1cc2ca9103e49ead88a843be2806f234/model/facade_bim.ifc",
+   "retrieved_utc": null,
+   "raw_file": "data/raw/bim/facade_bim.ifc",
+   "sha256": "acb5cfb093079efb530d57c126164067ddb90b0b9d054752902b4e808ef4aaa7",
+   "licence": "MIT",
+   "publisher": "Copyright (c) 2026 Wenjie Luo"
+  }
+ ],
+ "steps": [
+  {
+   "id": "prepare:bishan_boundary.geojson",
+   "process": "python -m lod1.prepare",
+   "description": "cut planning_area_boundary to the area",
+   "inputs": [
+    "planning_area_boundary"
+   ],
+   "outputs": [
+    "data/derived/bishan_boundary.geojson"
+   ]
+  },
+  {
+   "id": "prepare:bishan_osm_current.json",
+   "process": "python -m lod1.prepare",
+   "description": "cut osm_current to the area",
+   "inputs": [
+    "osm_current"
+   ],
+   "outputs": [
+    "data/derived/bishan_osm_current.json"
+   ]
+  },
+  {
+   "id": "prepare:bishan_osm_previous.json",
+   "process": "python -m lod1.prepare",
+   "description": "cut osm_previous to the area",
+   "inputs": [
+    "osm_previous"
+   ],
+   "outputs": [
+    "data/derived/bishan_osm_previous.json"
+   ]
+  },
+  {
+   "id": "prepare:hdb_property_bishan.csv",
+   "process": "python -m lod1.prepare",
+   "description": "cut hdb_property to the area",
+   "inputs": [
+    "hdb_property"
+   ],
+   "outputs": [
+    "data/derived/hdb_property_bishan.csv"
+   ]
+  },
+  {
+   "id": "prepare:hdb_footprints_bishan.geojson",
+   "process": "python -m lod1.prepare",
+   "description": "cut hdb_existing_building to the area",
+   "inputs": [
+    "hdb_existing_building"
+   ],
+   "outputs": [
+    "data/derived/hdb_footprints_bishan.geojson"
+   ]
+  },
+  {
+   "id": "prepare:bishan_subzones.geojson",
+   "process": "python -m lod1.prepare",
+   "description": "cut planning_subzone_boundary to the area",
+   "inputs": [
+    "planning_subzone_boundary"
+   ],
+   "outputs": [
+    "data/derived/bishan_subzones.geojson"
+   ]
+  },
+  {
+   "id": "pipeline",
+   "process": "python -m lod1.pipeline",
+   "description": "QA, HDB join, heights, LOD1 extrusion, validation, change detection",
+   "inputs": [
+    "data/derived/bishan_boundary.geojson",
+    "data/derived/bishan_osm_current.json",
+    "data/derived/bishan_osm_previous.json",
+    "data/derived/hdb_property_bishan.csv",
+    "data/derived/hdb_footprints_bishan.geojson",
+    "config/bishan.toml"
+   ],
+   "outputs": [
+    "outputs/bishan_footprints_wgs84.geojson",
+    "outputs/bishan_lod1.city.json",
+    "outputs/bishan_lod1.glb",
+    "outputs/changes.json",
+    "outputs/hdb_join_mismatches.csv",
+    "outputs/hdb_join_unmatched.csv",
+    "outputs/height_estimate_check.csv",
+    "outputs/qa_report.json",
+    "outputs/qa_report.md",
+    "outputs/results.json"
+   ]
+  },
+  {
+   "id": "postgis",
+   "process": "python -m lod1.db report",
+   "description": "load into PostGIS twice, in-database checks, EXPLAIN ANALYZE of the documented queries",
+   "inputs": [
+    "outputs/bishan_lod1.city.json",
+    "outputs/changes.json",
+    "outputs/qa_report.json",
+    "outputs/hdb_join_unmatched.csv",
+    "outputs/results.json",
+    "data/derived/hdb_property_bishan.csv",
+    "data/derived/bishan_subzones.geojson",
+    "sql/schema.sql",
+    "config/data_dictionary.toml"
+   ],
+   "outputs": [
+    "outputs/postgis/load_report.json",
+    "outputs/postgis/query_report.json"
+   ]
+  },
+  {
+   "id": "ifc_to_cityjson",
+   "process": "python -m lod1.ifc2cityjson",
+   "description": "IFC4 of a fictional building -> CityJSON 2.0 with geometry templates",
+   "inputs": [
+    "facade_bim_ifc",
+    "config/facade_bim.toml"
+   ],
+   "outputs": [
+    "outputs/bim/facade_bim.city.json",
+    "outputs/bim/ifc_to_cityjson_report.json"
+   ]
+  }
+ ],
+ "code_and_config": {
+  "config/bishan.toml": {
+   "path": "config/bishan.toml",
+   "sha256": "55c776f3385f80d1203f93039728eeda21f291d10cf89fa262f2583695e891d6",
+   "bytes": 2383
+  },
+  "sql/schema.sql": {
+   "path": "sql/schema.sql",
+   "sha256": "7ab59d09d2533ef41ffe2a78e0c509569f108b213564ca9aaf1d1e58e448bb97",
+   "bytes": 8541
+  },
+  "config/data_dictionary.toml": {
+   "path": "config/data_dictionary.toml",
+   "sha256": "ccd84cb423351551e7af3f2c96ec308a53a888a57a10445b0d8c55e1a185e9f3",
+   "bytes": 14680
+  },
+  "config/facade_bim.toml": {
+   "path": "config/facade_bim.toml",
+   "sha256": "cb48b6859f96695e421638363fcc0c353c2bd1c191affd1b8d1a32e7ed154b57",
+   "bytes": 4139
+  }
+ },
+ "outputs": {
+  "data/derived/bishan_boundary.geojson": {
+   "path": "data/derived/bishan_boundary.geojson",
+   "sha256": "3662914503039af3b69e58a5ba0475fa582677008600d88bc244787c3bc17e86",
+   "bytes": 14935,
+   "step": "prepare:bishan_boundary.geojson",
+   "upstream_licences": [
+    "SODL-1.0"
+   ],
+   "licence": "SODL-1.0"
+  },
+  "data/derived/bishan_osm_current.json": {
+   "path": "data/derived/bishan_osm_current.json",
+   "sha256": "0d5135476d21f13d78b30139f9309452bb566afad02cd4ce715f02dab860601b",
+   "bytes": 1564212,
+   "step": "prepare:bishan_osm_current.json",
+   "upstream_licences": [
+    "ODbL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "data/derived/bishan_osm_previous.json": {
+   "path": "data/derived/bishan_osm_previous.json",
+   "sha256": "d5e8f97b3ab6db47bc29d73a0668814ffae8a3ce7081b66473af9f2aa3e45afb",
+   "bytes": 1522296,
+   "step": "prepare:bishan_osm_previous.json",
+   "upstream_licences": [
+    "ODbL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "data/derived/hdb_property_bishan.csv": {
+   "path": "data/derived/hdb_property_bishan.csv",
+   "sha256": "5a13015bf41a3630359f216f46e0e17a7a7052fe025a83a4998db99960671745",
+   "bytes": 24524,
+   "step": "prepare:hdb_property_bishan.csv",
+   "upstream_licences": [
+    "SODL-1.0"
+   ],
+   "licence": "SODL-1.0"
+  },
+  "data/derived/hdb_footprints_bishan.geojson": {
+   "path": "data/derived/hdb_footprints_bishan.geojson",
+   "sha256": "ad4b84338be457c617e6b02ac7a119f7f1188640860ae784a6b3d24ae1ef745f",
+   "bytes": 582548,
+   "step": "prepare:hdb_footprints_bishan.geojson",
+   "upstream_licences": [
+    "SODL-1.0"
+   ],
+   "licence": "SODL-1.0"
+  },
+  "data/derived/bishan_subzones.geojson": {
+   "path": "data/derived/bishan_subzones.geojson",
+   "sha256": "f21b136454cffbad9199ac741062e5e511a66e0815519afe37a6754cc5ecc7c8",
+   "bytes": 18519,
+   "step": "prepare:bishan_subzones.geojson",
+   "upstream_licences": [
+    "SODL-1.0"
+   ],
+   "licence": "SODL-1.0"
+  },
+  "outputs/bishan_footprints_wgs84.geojson": {
+   "path": "outputs/bishan_footprints_wgs84.geojson",
+   "sha256": "5715d52fbc66ab3a7da8fe12cb9481f6e563ec81efef9a05290d93fa76f0a1d9",
+   "bytes": 1952433,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/bishan_lod1.city.json": {
+   "path": "outputs/bishan_lod1.city.json",
+   "sha256": "d46f32bda3e1469d58d34b7d29b64f3e461bb864fe34690a649a77ddc91d8601",
+   "bytes": 4101563,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/bishan_lod1.glb": {
+   "path": "outputs/bishan_lod1.glb",
+   "sha256": "62988d189b75b8859ddc8be82e94d3f41fd1d64e12dbe941e1f8cec41c36fef7",
+   "bytes": 2276612,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/changes.json": {
+   "path": "outputs/changes.json",
+   "sha256": "f15a6a3383f14f967566dce704ee7753f105182d91ea85c78a69b2da7475d174",
+   "bytes": 9829,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/hdb_join_mismatches.csv": {
+   "path": "outputs/hdb_join_mismatches.csv",
+   "sha256": "d2e75536ef53216092fb5e66cedf43ff5a7e9077bc5b89bf1e617494d761222a",
+   "bytes": 71,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/hdb_join_unmatched.csv": {
+   "path": "outputs/hdb_join_unmatched.csv",
+   "sha256": "f8cfac85a0a833c626c5b2afc103ca4c897caa6655aa4bc29b9a60eede0e8bfd",
+   "bytes": 680,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/height_estimate_check.csv": {
+   "path": "outputs/height_estimate_check.csv",
+   "sha256": "9838e7104958210391234bb44184d80c0a18c88be26ef528b5a8760f7254a903",
+   "bytes": 493,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/qa_report.json": {
+   "path": "outputs/qa_report.json",
+   "sha256": "4fc09a338a83110e65a099784f04e912f48a4dae70c001be731dfdc7a0a4b64a",
+   "bytes": 15255,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/qa_report.md": {
+   "path": "outputs/qa_report.md",
+   "sha256": "52e7edfafe8956170884b4cb12db5f8698a1e6462c15667e86fce68103843c2e",
+   "bytes": 8258,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/results.json": {
+   "path": "outputs/results.json",
+   "sha256": "dedc0207945c599b3dd6e87fe6c2fb1a454d7b677fb2b047207e1d77a207faea",
+   "bytes": 7840,
+   "step": "pipeline",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/postgis/load_report.json": {
+   "path": "outputs/postgis/load_report.json",
+   "sha256": "42e9c320596e8482461d47a834de6ea4af5be0b20e5020745e86162416f958b4",
+   "bytes": 2869,
+   "step": "postgis",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/postgis/query_report.json": {
+   "path": "outputs/postgis/query_report.json",
+   "sha256": "acc2fc8068a3713da0d9cfc88fcd6437f9360e6c22b997ba03d59e8b502409d0",
+   "bytes": 5936,
+   "step": "postgis",
+   "upstream_licences": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "licence": "ODbL-1.0"
+  },
+  "outputs/bim/facade_bim.city.json": {
+   "path": "outputs/bim/facade_bim.city.json",
+   "sha256": "5ee34a1f1ff351a5b61001c77b9cce86eabed7a171a4774d7d33b2e8ada6500a",
+   "bytes": 703101,
+   "step": "ifc_to_cityjson",
+   "upstream_licences": [
+    "MIT"
+   ],
+   "licence": "MIT"
+  },
+  "outputs/bim/ifc_to_cityjson_report.json": {
+   "path": "outputs/bim/ifc_to_cityjson_report.json",
+   "sha256": "91c97649ba9e62d73b9da786ec1ddce5b17776d698df56d9d4a7cfd118191882",
+   "bytes": 2864,
+   "step": "ifc_to_cityjson",
+   "upstream_licences": [
+    "MIT"
+   ],
+   "licence": "MIT"
+  }
+ },
+ "licences": {
+  "ODbL-1.0": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "SODL-1.0": "https://data.gov.sg/open-data-licence",
+  "MIT": "https://opensource.org/license/mit"
+ }
+}

@@ -27,3 +27,34 @@ jobs:
       - name: "Mutation test: every planted bug must be caught"
         if: matrix.os == 'ubuntu-latest'
         run: python tests/mutate.py
+
+  # Database tests against a real PostGIS (Linux only: GitHub service containers need a Linux runner).
+  # The image is pinned by digest (tag 16-3.6, PostgreSQL 16 + PostGIS 3.6).
+  postgis:
+    runs-on: ubuntu-latest
+    services:
+      postgis:
+        image: postgis/postgis:16-3.6@sha256:d07ce3f06f657b6516c7511412232e97174d7e9dcf4c9fe520109b682b44a201
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PYTHONPATH: src
+      PYTHONUTF8: "1"
+      LOD1_PG_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      LOD1_REQUIRE_DB: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: "Install pinned requirements"
+        run: python -m pip install -r requirements.txt
+      - name: "Database tests: load, merge, constraints, in-database checks, queries"
+        run: python -m pytest -q tests/test_postgis.py tests/test_db_rows.py

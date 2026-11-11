@@ -78,6 +78,21 @@
       "licence": "Singapore Open Data Licence v1.0",
       "licence_url": "https://data.gov.sg/open-data-licence",
       "licence_note": "The data.gov.sg metadata API returns no per-dataset licence field; data.gov.sg datasets are published under the Singapore Open Data Licence v1.0."
+    },
+    {
+      "key": "planning_subzone_boundary",
+      "file": "data/raw/mp2019_subzone.geojson",
+      "title": "Master Plan 2019 Subzone Boundary (No Sea)",
+      "publisher": "Urban Redevelopment Authority",
+      "dataset_id": "d_8594ae9ff96d0c708bc2af633048edfb",
+      "url": "https://data.gov.sg/datasets/d_8594ae9ff96d0c708bc2af633048edfb/view",
+      "dataset_last_updated": "2025-12-03T10:07:59+08:00",
+      "retrieved_utc": "2026-11-08T19:12:56Z",
+      "bytes": 3180569,
+      "sha256": "77e30aa02b1784b649d9b6f23e3b2ebb825af787de554f3a3fb76bbee3013c42",
+      "licence": "Singapore Open Data Licence v1.0",
+      "licence_url": "https://data.gov.sg/open-data-licence",
+      "licence_note": "The data.gov.sg metadata API returns no per-dataset licence field; data.gov.sg datasets are published under the Singapore Open Data Licence v1.0."
     }
   ],
   "derived": [
@@ -110,6 +125,12 @@
       "from": "hdb_existing_building",
       "bytes": 582548,
       "sha256": "ad4b84338be457c617e6b02ac7a119f7f1188640860ae784a6b3d24ae1ef745f"
+    },
+    {
+      "file": "data/derived/bishan_subzones.geojson",
+      "from": "planning_subzone_boundary",
+      "bytes": 18519,
+      "sha256": "f21b136454cffbad9199ac741062e5e511a66e0815519afe37a6754cc5ecc7c8"
     }
   ]
 }

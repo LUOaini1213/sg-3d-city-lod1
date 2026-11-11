@@ -1,0 +1,21 @@
+GroupAggregate  (cost=440.99..533.35 rows=16 width=122) (actual time=3.186..7.337 rows=4 loops=1)
+  Group Key: h.priority, b.height_source
+  Buffers: shared hit=166
+  ->  Sort  (cost=440.99..450.20 rows=3683 width=21) (actual time=3.152..3.339 rows=3683 loops=1)
+        Sort Key: h.priority, b.height_source
+        Sort Method: quicksort  Memory: 274kB
+        Buffers: shared hit=166
+        ->  Hash Join  (cost=1.09..222.83 rows=3683 width=21) (actual time=0.027..2.121 rows=3683 loops=1)
+              Hash Cond: (b.height_source = h.code)
+              Buffers: shared hit=166
+              ->  Seq Scan on building b  (cost=0.00..201.83 rows=3683 width=19) (actual time=0.011..0.550 rows=3683 loops=1)
+                    Buffers: shared hit=165
+              ->  Hash  (cost=1.04..1.04 rows=4 width=12) (actual time=0.010..0.011 rows=4 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on height_source h  (cost=0.00..1.04 rows=4 width=12) (actual time=0.005..0.006 rows=4 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.301 ms
+Execution Time: 7.466 ms

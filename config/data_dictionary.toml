@@ -1,0 +1,506 @@
+# Data dictionary: every attribute of the LOD1 model and every column of the PostGIS layer.
+#
+# One entry per attribute or column. Keys:
+#   attribute  - CityJSON attribute name on Building objects (omitted for database-only columns)
+#   columns    - PostGIS columns as "table.column" (omitted for attributes that are not stored as a column)
+#   type       - string | integer | number | boolean | string[] | timestamp | json | geometry(<type>, <srid>)
+#   unit       - SI unit, or "" for none
+#   source     - where the value comes from (dataset field, or the module that computes it)
+#   required   - true when every Building carries the attribute / the column is NOT NULL
+#   allowed    - closed list of values; or min / max (inclusive) for numbers; or pattern (regex) for strings
+#   description
+#
+# tests/test_governance.py checks every Building in the committed model against this file (presence, type, allowed
+# values) and that the file documents every attribute that occurs; tests/test_postgis.py checks that every column of
+# the database is documented and that the COMMENTs in the catalogue are these descriptions.
+# docs/data_dictionary.md is generated from this file by `python -m lod1.governance`.
+
+[dataset]
+name = "bishan_lod1"
+title = "LOD1 buildings of the Bishan planning area"
+
+# --- Building attributes (CityJSON) and the columns that store them -------------------------------------------------
+
+[[entry]]
+attribute = "osm_id"
+columns = ["building.building_id", "building_solid.building_id", "building_hdb_join.building_id",
+           "building_qa_flag.building_id"]
+type = "string"
+unit = ""
+source = "OpenStreetMap element type and id"
+required = true
+pattern = "^(way|relation)/[1-9][0-9]*$"
+description = "OSM element the footprint comes from, as type/id; primary key of the building table"
+
+[[entry]]
+attribute = "osm_version"
+columns = ["building.osm_version"]
+type = "integer"
+unit = ""
+source = "OpenStreetMap element version"
+required = true
+min = 1
+description = "Version of the OSM element in the snapshot"
+
+[[entry]]
+attribute = "osm_building"
+columns = ["building.osm_building"]
+type = "string"
+unit = ""
+source = "OpenStreetMap tag building=*"
+required = true
+description = "OSM building type as tagged (yes, house, residential, school, ...); values outside the OSM wiki list are flagged"
+
+[[entry]]
+attribute = "height_m"
+columns = ["building.height_m"]
+type = "number"
+unit = "m"
+source = "lod1.heights (priority rule over OSM height, HDB storeys, OSM levels, default)"
+required = true
+min = 0.001
+max = 250.0
+description = "Height of the LOD1 solid above the flat ground plane"
+
+[[entry]]
+attribute = "height_source"
+columns = ["building.height_source", "height_source.code"]
+type = "string"
+unit = ""
+source = "lod1.heights"
+required = true
+allowed = ["osm_height", "hdb_levels", "osm_levels", "default"]
+description = "Which rule produced height_m; default means no height information and a flagged 6 m assumption"
+
+[[entry]]
+attribute = "footprint_area_m2"
+columns = ["building.footprint_area_m2"]
+type = "number"
+unit = "m2"
+source = "lod1.buildings (area of the SVY21 footprint on the 1 mm grid)"
+required = true
+min = 2.0
+description = "Plan area of the footprint, holes excluded"
+
+[[entry]]
+attribute = "storeysAboveGround"
+columns = ["building.storeys_above_ground"]
+type = "number"
+unit = "storeys"
+source = "HDB max_floor_lvl or OSM building:levels, whichever produced the height"
+required = false
+min = 0.5
+description = "Storey count used for a levels-based height; absent for explicit and default heights"
+
+[[entry]]
+attribute = "osm_addr_housenumber"
+columns = ["building.addr_housenumber"]
+type = "string"
+unit = ""
+source = "OpenStreetMap tag addr:housenumber"
+required = false
+description = "House or block number as tagged in OSM"
+
+[[entry]]
+attribute = "osm_addr_street"
+columns = ["building.addr_street"]
+type = "string"
+unit = ""
+source = "OpenStreetMap tag addr:street"
+required = false
+description = "Street name as tagged in OSM (not normalised)"
+
+[[entry]]
+attribute = "osm_name"
+columns = ["building.name"]
+type = "string"
+unit = ""
+source = "OpenStreetMap tag name"
+required = false
+description = "Building name as tagged in OSM"
+
+[[entry]]
+attribute = "osm_building_levels"
+columns = ["building.osm_building_levels"]
+type = "string"
+unit = ""
+source = "OpenStreetMap tag building:levels"
+required = false
+description = "Raw tag value, kept as text because OSM does not enforce a number"
+
+[[entry]]
+attribute = "osm_height"
+columns = ["building.osm_height"]
+type = "string"
+unit = ""
+source = "OpenStreetMap tag height"
+required = false
+description = "Raw tag value, kept as text; zero and implausible values are rejected by the height rule"
+
+[[entry]]
+attribute = "hdb_blk_no"
+columns = ["building_hdb_join.blk_no", "hdb_block.blk_no", "hdb_block_unmatched.blk_no"]
+type = "string"
+unit = ""
+source = "HDB Property Information blk_no"
+required = false
+pattern = "^[0-9]+[A-Z]?$"
+description = "HDB block number of the joined block"
+
+[[entry]]
+attribute = "hdb_street"
+columns = ["building_hdb_join.street", "hdb_block.street", "hdb_block_unmatched.street"]
+type = "string"
+unit = ""
+source = "HDB Property Information street"
+required = false
+description = "HDB street name of the joined block, in HDB's abbreviated form"
+
+[[entry]]
+attribute = "hdb_max_floor_lvl"
+columns = ["hdb_block.max_floor_lvl"]
+type = "integer"
+unit = "storeys"
+source = "HDB Property Information max_floor_lvl"
+required = false
+min = 1
+description = "Highest floor level of the joined HDB block"
+
+[[entry]]
+attribute = "hdb_join"
+columns = ["building_hdb_join.join_method"]
+type = "string"
+unit = ""
+source = "lod1.join"
+required = false
+allowed = ["address", "spatial"]
+description = "How the HDB block was joined: normalised address, or the spatial fallback through HDB footprints"
+
+[[entry]]
+attribute = "yearOfConstruction"
+columns = ["building.year_of_construction", "hdb_block.year_completed"]
+type = "integer"
+unit = "year"
+source = "HDB Property Information year_completed"
+required = false
+min = 1900
+max = 2100
+description = "Completion year of the joined HDB block; absent for buildings without an HDB join"
+
+[[entry]]
+attribute = "qa_flags"
+columns = ["building_qa_flag.flag"]
+type = "string[]"
+unit = ""
+source = "lod1.buildings and lod1.heights"
+required = false
+allowed = ["default_height", "height_levels_outlier", "levels_disagree", "near_duplicate", "overlap",
+           "unrecognised_building_value"]
+description = "Footprint and height warnings on the building; HDB join warnings are in the QA report and the qa_finding table"
+
+# --- Database-only columns ------------------------------------------------------------------------------------------
+
+[[entry]]
+columns = ["building.cityobject_id"]
+type = "string"
+unit = ""
+source = "lod1.cityjson"
+required = true
+description = "Key of the Building in the CityJSON file (osm-way-<id> / osm-relation-<id>)"
+
+[[entry]]
+columns = ["building.osm_type"]
+type = "string"
+unit = ""
+source = "OpenStreetMap element type"
+required = true
+allowed = ["way", "relation"]
+description = "OSM element type"
+
+[[entry]]
+columns = ["building.osm_id"]
+type = "integer"
+unit = ""
+source = "OpenStreetMap element id"
+required = true
+min = 1
+description = "Numeric OSM id; unique together with osm_type"
+
+[[entry]]
+columns = ["building.footprint"]
+type = "geometry(MultiPolygon, 3414)"
+unit = "m"
+source = "Roof surfaces of the CityJSON solids, projected to plan"
+required = true
+description = "Footprint in SVY21; must be valid (checked by a constraint)"
+
+[[entry]]
+columns = ["building.anchor"]
+type = "geometry(Point, 3414)"
+unit = "m"
+source = "Generated column: ST_PointOnSurface(footprint)"
+required = true
+description = "Point inside the footprint, used to assign buildings to subzones"
+
+[[entry]]
+columns = ["building_solid.part_no"]
+type = "integer"
+unit = ""
+source = "lod1.cityjson (BuildingPart order)"
+required = true
+min = 1
+description = "1 for a single solid; 1..n for the BuildingParts of a footprint made of disjoint parts"
+
+[[entry]]
+columns = ["building_solid.solid"]
+type = "geometry(PolyhedralSurfaceZ, 3414)"
+unit = "m"
+source = "The LOD1 Solid of the CityJSON model, surface by surface"
+required = true
+description = "Closed, outward-oriented LOD1 solid in SVY21 with heights above the ground plane"
+
+[[entry]]
+columns = ["hdb_block.bldg_contract_town"]
+type = "string"
+unit = ""
+source = "HDB Property Information bldg_contract_town"
+required = true
+description = "HDB town code (BH = Bishan)"
+
+[[entry]]
+columns = ["hdb_block.total_dwelling_units"]
+type = "integer"
+unit = "units"
+source = "HDB Property Information total_dwelling_units"
+required = true
+min = 0
+description = "Number of flats in the block"
+
+[[entry]]
+columns = ["hdb_block.residential"]
+type = "boolean"
+unit = ""
+source = "HDB Property Information residential (Y/N)"
+required = true
+description = "Block has residential use"
+
+[[entry]]
+columns = ["hdb_block.commercial"]
+type = "boolean"
+unit = ""
+source = "HDB Property Information commercial (Y/N)"
+required = true
+description = "Block has commercial use"
+
+[[entry]]
+columns = ["hdb_block_unmatched.reason"]
+type = "string"
+unit = ""
+source = "lod1.join"
+required = true
+allowed = ["no_official_footprint_in_area", "osm_footprint_joined_to_another_block",
+           "one_osm_outline_covers_several_blocks", "osm_overlap_below_iou_threshold",
+           "no_osm_footprint_over_official_footprint"]
+description = "Why an HDB block of the town was not joined to an OSM footprint"
+
+[[entry]]
+columns = ["qa_finding.check_code"]
+type = "string"
+unit = ""
+source = "lod1.qa log"
+required = true
+description = "Name of the QA check that raised the finding"
+
+[[entry]]
+columns = ["qa_finding.severity"]
+type = "string"
+unit = ""
+source = "lod1.qa log"
+required = true
+allowed = ["hard", "warning"]
+description = "hard = would put a wrong object into the model; warning = kept and flagged"
+
+[[entry]]
+columns = ["qa_finding.action"]
+type = "string"
+unit = ""
+source = "lod1.qa log"
+required = true
+allowed = ["quarantined", "fixed", "normalised", "flagged"]
+description = "What the pipeline did about the finding"
+
+[[entry]]
+columns = ["qa_finding.object_id", "change_record.object_id"]
+type = "string"
+unit = ""
+source = "OpenStreetMap element type and id"
+required = true
+pattern = "^(way|relation)/[1-9][0-9]*$"
+description = "OSM element concerned; not a foreign key, because quarantined and removed objects are not in the model"
+
+[[entry]]
+columns = ["qa_finding.detail"]
+type = "string"
+unit = ""
+source = "lod1.qa log"
+required = true
+description = "Human-readable detail of the finding"
+
+[[entry]]
+columns = ["change_record.from_snapshot", "dataset_release.previous_snapshot"]
+type = "timestamp"
+unit = ""
+source = "Overpass attic query date (config/bishan.toml)"
+required = true
+description = "Earlier OSM snapshot of the comparison"
+
+[[entry]]
+columns = ["change_record.to_snapshot", "dataset_release.osm_snapshot"]
+type = "timestamp"
+unit = ""
+source = "Overpass osm_base timestamp of the current snapshot"
+required = true
+description = "Later OSM snapshot of the comparison; the snapshot the model is built from"
+
+[[entry]]
+columns = ["change_record.change_type"]
+type = "string"
+unit = ""
+source = "lod1.changes"
+required = true
+allowed = ["added_new", "added_remapped", "removed_gone", "removed_remapped", "geometry_changed", "height_changed",
+           "attributes_changed", "version_only"]
+description = "Kind of change between the snapshots; one object can have several"
+
+[[entry]]
+columns = ["dataset_release.release_id", "load_audit.release_id"]
+type = "string"
+unit = ""
+source = "lod1.db: <area slug>-<snapshot date>"
+required = true
+description = "Identifier of a release of the model"
+
+[[entry]]
+columns = ["dataset_release.planning_area"]
+type = "string"
+unit = ""
+source = "config/bishan.toml"
+required = true
+description = "URA planning area the release covers"
+
+[[entry]]
+columns = ["dataset_release.hdb_last_updated"]
+type = "timestamp"
+unit = ""
+source = "data.gov.sg metadata of HDB Property Information"
+required = true
+description = "Publication time of the HDB table the release was joined to"
+
+[[entry]]
+columns = ["dataset_release.model_file"]
+type = "string"
+unit = ""
+source = "lod1.db"
+required = true
+description = "Path of the CityJSON file the release was loaded from"
+
+[[entry]]
+columns = ["dataset_release.model_sha256"]
+type = "string"
+unit = ""
+source = "SHA-256 of the CityJSON file"
+required = true
+pattern = "^[0-9a-f]{64}$"
+description = "Content hash tying the database release to one exact model file"
+
+[[entry]]
+columns = ["height_source.priority"]
+type = "integer"
+unit = ""
+source = "lod1.heights"
+required = true
+min = 1
+max = 4
+description = "Rank of the height rule (1 is tried first)"
+
+[[entry]]
+columns = ["height_source.description"]
+type = "string"
+unit = ""
+source = "lod1.db"
+required = true
+description = "What the height rule means"
+
+[[entry]]
+columns = ["planning_subzone.subzone_code"]
+type = "string"
+unit = ""
+source = "URA Master Plan 2019 Subzone Boundary SUBZONE_C"
+required = true
+pattern = "^[A-Z]{4}[0-9]{2}$"
+description = "URA subzone code"
+
+[[entry]]
+columns = ["planning_subzone.subzone_name"]
+type = "string"
+unit = ""
+source = "URA Master Plan 2019 Subzone Boundary SUBZONE_N"
+required = true
+description = "URA subzone name"
+
+[[entry]]
+columns = ["planning_subzone.planning_area"]
+type = "string"
+unit = ""
+source = "URA Master Plan 2019 Subzone Boundary PLN_AREA_N"
+required = true
+description = "Planning area the subzone belongs to"
+
+[[entry]]
+columns = ["planning_subzone.geom"]
+type = "geometry(MultiPolygon, 3414)"
+unit = "m"
+source = "URA subzone polygon, reprojected with pyproj"
+required = true
+description = "Subzone boundary in SVY21"
+
+[[entry]]
+columns = ["planning_subzone.geom_wgs84"]
+type = "geometry(MultiPolygon, 4326)"
+unit = "degree"
+source = "URA subzone polygon as published"
+required = true
+description = "Subzone boundary in WGS84, kept to cross-check pyproj against PostGIS ST_Transform"
+
+[[entry]]
+columns = ["load_audit.load_id"]
+type = "integer"
+unit = ""
+source = "identity column"
+required = true
+min = 1
+description = "Sequence number of the load"
+
+[[entry]]
+columns = ["load_audit.loaded_at"]
+type = "timestamp"
+unit = ""
+source = "database clock"
+required = true
+description = "When the load committed"
+
+[[entry]]
+columns = ["load_audit.loader"]
+type = "string"
+unit = ""
+source = "lod1.db"
+required = true
+description = "Name and version of the loader"
+
+[[entry]]
+columns = ["load_audit.changes"]
+type = "json"
+unit = ""
+source = "lod1.db merge"
+required = true
+description = "Rows inserted, updated and deleted per table by this load"

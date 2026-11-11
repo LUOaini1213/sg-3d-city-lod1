@@ -1,0 +1,99 @@
+{
+ "metadataStandardName": "ISO 19115-1:2014 (core metadata elements, JSON encoding of this repository)",
+ "metadataIdentifier": "sg-3d-city-lod1-bishan-2026-11-06",
+ "metadataDate": "2026-11-06",
+ "metadataLanguage": "eng",
+ "metadataContact": {
+  "role": "author",
+  "organisationName": null,
+  "onlineResource": "https://github.com/LUOaini1213/sg-3d-city-lod1",
+  "note": "personal project on public data; not produced for or endorsed by any agency"
+ },
+ "identificationInfo": {
+  "citation": {
+   "title": "LOD1 buildings of Bishan planning area (open data)",
+   "dates": [
+    {
+     "dateType": "creation",
+     "date": "2026-11-06"
+    }
+   ]
+  },
+  "abstract": "Building footprints from OpenStreetMap extruded to LOD1 solids with heights from OSM tags and HDB storey counts, with per-building height source and QA flags.",
+  "topicCategory": [
+   "structure",
+   "planningCadastre"
+  ],
+  "spatialRepresentationType": "vector",
+  "spatialResolution": {
+   "distance_m": 0.001,
+   "levelOfDetail": "CityJSON LOD1"
+  },
+  "extent": {
+   "geographicBoundingBox": {
+    "westBoundLongitude": 103.823006,
+    "eastBoundLongitude": 103.859232,
+    "southBoundLatitude": 1.34237,
+    "northBoundLatitude": 1.366983
+   },
+   "temporalExtent": {
+    "begin": "2025-11-06T00:00:00Z",
+    "end": "2026-11-06T09:18:06Z"
+   },
+   "verticalExtent": "heights above a flat ground plane; no vertical datum"
+  },
+  "resourceConstraints": {
+   "licence": "ODbL-1.0",
+   "upstream": [
+    "ODbL-1.0",
+    "SODL-1.0"
+   ],
+   "attribution": "(c) OpenStreetMap contributors; contains information from HDB and URA datasets accessed from data.gov.sg under the Singapore Open Data Licence version 1.0"
+  }
+ },
+ "referenceSystemInfo": {
+  "code": "EPSG:3414",
+  "name": "SVY21 / Singapore TM"
+ },
+ "distributionInfo": {
+  "formats": [
+   "CityJSON 2.0",
+   "glTF 2.0 (GLB)",
+   "GeoJSON",
+   "PostgreSQL/PostGIS (sql/)"
+  ],
+  "onlineResource": "https://github.com/LUOaini1213/sg-3d-city-lod1"
+ },
+ "resourceLineage": {
+  "statement": "See outputs/metadata/lineage.json: every source with URL and SHA-256, every process step, every output with SHA-256.",
+  "processSteps": [
+   "prepare:bishan_boundary.geojson",
+   "prepare:bishan_osm_current.json",
+   "prepare:bishan_osm_previous.json",
+   "prepare:hdb_property_bishan.csv",
+   "prepare:hdb_footprints_bishan.geojson",
+   "prepare:bishan_subzones.geojson",
+   "pipeline",
+   "postgis",
+   "ifc_to_cityjson"
+  ]
+ },
+ "dataQualityInfo": {
+  "standard": "element names after ISO 19157-1",
+  "completenessCommission": {
+   "quarantined": 2
+  },
+  "completenessOmission": {
+   "hdb_blocks_not_joined": 8
+  },
+  "logicalConsistency": {
+   "cityjson_schema_valid": true,
+   "cjval": "valid",
+   "invariant_failures": 0
+  },
+  "thematicAccuracy": {
+   "default_height_pct": 82.1
+  },
+  "positionalAccuracy": "not assessed (no surveyed reference data)"
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "environment": {
+  "postgresql": "16.14",
+  "postgis": "3.6.2",
+  "geos": "3.14.1dev-CAPI-1.20.4",
+  "proj": "8.2.1"
+ },
+ "tables": {
+  "dataset_release": 1,
+  "height_source": 4,
+  "planning_subzone": 3,
+  "hdb_block": 351,
+  "building": 3683,
+  "building_solid": 3689,
+  "building_hdb_join": 285,
+  "hdb_block_unmatched": 8,
+  "building_qa_flag": 3051,
+  "qa_finding": 82,
+  "change_record": 457,
+  "load_audit": 2
+ },
+ "first_load": {
+  "dataset_release": {
+   "inserted": 1,
+   "updated": 0,
+   "deleted": 0
+  },
+  "height_source": {
+   "inserted": 4,
+   "updated": 0,
+   "deleted": 0
+  },
+  "planning_subzone": {
+   "inserted": 3,
+   "updated": 0,
+   "deleted": 0
+  },
+  "hdb_block": {
+   "inserted": 351,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building": {
+   "inserted": 3683,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building_solid": {
+   "inserted": 3689,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building_hdb_join": {
+   "inserted": 285,
+   "updated": 0,
+   "deleted": 0
+  },
+  "hdb_block_unmatched": {
+   "inserted": 8,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building_qa_flag": {
+   "inserted": 3051,
+   "updated": 0,
+   "deleted": 0
+  },
+  "qa_finding": {
+   "inserted": 82,
+   "updated": 0,
+   "deleted": 0
+  },
+  "change_record": {
+   "inserted": 457,
+   "updated": 0,
+   "deleted": 0
+  }
+ },
+ "second_load": {
+  "dataset_release": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "height_source": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "planning_subzone": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "hdb_block": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building_solid": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building_hdb_join": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "hdb_block_unmatched": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "building_qa_flag": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "qa_finding": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  },
+  "change_record": {
+   "inserted": 0,
+   "updated": 0,
+   "deleted": 0
+  }
+ },
+ "second_load_changed_rows": 0,
+ "checks": {
+  "solids_failing_directed_edge_check": 0,
+  "solids_open_by_st_isclosed_without_inner_rings": 0,
+  "solid_top_not_at_height": 0,
+  "solid_bottom_not_on_ground": 0,
+  "footprint_area_differs_from_attribute": 0,
+  "buildings_without_solid": 0,
+  "anchors_outside_every_subzone": 0,
+  "changes_pointing_at_missing_buildings": 0,
+  "removed_buildings_still_present": 0,
+  "quarantined_objects_in_model": 0,
+  "max_footprint_area_difference_m2": 0.004999,
+  "max_postgis_vs_pyproj_subzone_m": 2.1827872842550278e-11
+ },
+ "observations": {
+  "solids_with_inner_ring_faces": 23,
+  "solids_open_by_st_isclosed": 23
+ },
+ "checks_pass": true
+}

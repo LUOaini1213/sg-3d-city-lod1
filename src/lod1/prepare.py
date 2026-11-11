@@ -6,7 +6,8 @@ What is kept:
     in a compact JSON form (ODbL);
   * HDB Property Information rows for the area's HDB town plus any row whose street appears in the area's OSM
     addresses (SODL);
-  * HDB Existing Building footprints touching the boundary (SODL).
+  * HDB Existing Building footprints touching the boundary (SODL);
+  * the URA subzones of the planning area (SODL), for the PostGIS layer.
 
 The SHA-256 of every derived file is recorded under "derived" in data/sources.json, next to the raw file it came from.
 
@@ -156,6 +157,18 @@ def main():
     p = DERIVED / f"hdb_footprints_{slug}.geojson"
     dump_json(p, {"type": "FeatureCollection", "features": fps})
     derived.append((p, "hdb_existing_building"))
+
+    # 5. URA subzones of the planning area (used by the PostGIS layer, not by the LOD1 pipeline)
+    sz = RAW / "mp2019_subzone.geojson"
+    if sz.exists():
+        keeps = ("SUBZONE_N", "SUBZONE_C", "PLN_AREA_N", "PLN_AREA_C", "REGION_N", "FMEL_UPD_D")
+        subs = [{"type": "Feature", "properties": {k: f["properties"].get(k) for k in keeps}, "geometry": f["geometry"]}
+                for f in json.loads(sz.read_text(encoding="utf-8"))["features"]
+                if planning_area_name(f) == cfg["area"]["planning_area"]]
+        subs.sort(key=lambda f: f["properties"]["SUBZONE_C"])
+        p = DERIVED / f"{slug}_subzones.geojson"
+        dump_json(p, {"type": "FeatureCollection", "features": subs})
+        derived.append((p, "planning_subzone_boundary"))
 
     from .fetch import sha256_file
 

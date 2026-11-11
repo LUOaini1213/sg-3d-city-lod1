@@ -1,0 +1,363 @@
+{
+ "environment": {
+  "postgresql": "16.14",
+  "postgis": "3.6.2",
+  "geos": "3.14.1dev-CAPI-1.20.4",
+  "proj": "8.2.1"
+ },
+ "runs_per_measurement": 7,
+ "queries": [
+  {
+   "id": "q1_buildings_per_subzone",
+   "title": "Buildings, footprint coverage and height mix per URA planning subzone",
+   "file": "sql/queries/q1_buildings_per_subzone.sql",
+   "expected_index": "building_anchor_gix",
+   "columns": [
+    "subzone_code",
+    "subzone_name",
+    "buildings",
+    "footprint_ha",
+    "coverage_pct",
+    "mean_height_m",
+    "default_height_pct"
+   ],
+   "rows": [
+    [
+     "BSSZ01",
+     "UPPER THOMSON",
+     2485,
+     68.5,
+     17.8,
+     7.9,
+     86.4
+    ],
+    [
+     "BSSZ02",
+     "MARYMOUNT",
+     954,
+     40.8,
+     20.8,
+     10.7,
+     84.8
+    ],
+    [
+     "BSSZ03",
+     "BISHAN EAST",
+     244,
+     35.3,
+     19.7,
+     24.8,
+     27.5
+    ]
+   ],
+   "with_indexes": {
+    "nodes": [
+     "Sort",
+     "Aggregate",
+     "Nested Loop",
+     "Seq Scan",
+     "Index Scan"
+    ],
+    "indexes": [
+     "building_anchor_gix"
+    ],
+    "runs": 7,
+    "median_execution_ms": 7.431,
+    "median_planning_ms": 0.559
+   },
+   "indexes_disabled": {
+    "nodes": [
+     "Aggregate",
+     "Sort",
+     "Nested Loop",
+     "Seq Scan",
+     "Materialize",
+     "Seq Scan"
+    ],
+    "indexes": [],
+    "runs": 7,
+    "median_execution_ms": 17.512,
+    "median_planning_ms": 0.562
+   },
+   "expected_index_used": true,
+   "slowdown_without_indexes": 2.4
+  },
+  {
+   "id": "q2_buildings_near_station",
+   "title": "Buildings within 400 m of an MRT station building, by height source",
+   "file": "sql/queries/q2_buildings_near_station.sql",
+   "expected_index": "building_footprint_gix",
+   "columns": [
+    "height_source",
+    "buildings",
+    "footprint_m2",
+    "mean_height_m",
+    "max_height_m"
+   ],
+   "rows": [
+    [
+     "default",
+     364,
+     79566.0,
+     6.0,
+     6.0
+    ],
+    [
+     "hdb_levels",
+     42,
+     46698.0,
+     22.8,
+     78.0
+    ],
+    [
+     "osm_height",
+     6,
+     9153.0,
+     85.3,
+     133.0
+    ],
+    [
+     "osm_levels",
+     8,
+     10750.0,
+     13.9,
+     30.0
+    ]
+   ],
+   "with_indexes": {
+    "nodes": [
+     "Aggregate",
+     "Sort",
+     "Nested Loop",
+     "Index Scan",
+     "Index Scan"
+    ],
+    "indexes": [
+     "building_footprint_gix",
+     "building_pkey"
+    ],
+    "runs": 7,
+    "median_execution_ms": 1.627,
+    "median_planning_ms": 2.554
+   },
+   "indexes_disabled": {
+    "nodes": [
+     "Aggregate",
+     "Sort",
+     "Nested Loop",
+     "Seq Scan",
+     "Seq Scan"
+    ],
+    "indexes": [],
+    "runs": 7,
+    "median_execution_ms": 8.124,
+    "median_planning_ms": 2.612
+   },
+   "expected_index_used": true,
+   "slowdown_without_indexes": 5.0
+  },
+  {
+   "id": "q3_height_statistics",
+   "title": "Height statistics and modelled volume by height source",
+   "file": "sql/queries/q3_height_statistics.sql",
+   "expected_index": null,
+   "columns": [
+    "priority",
+    "height_source",
+    "buildings",
+    "min_m",
+    "median_m",
+    "max_m",
+    "volume_m3"
+   ],
+   "rows": [
+    [
+     1,
+     "osm_height",
+     8,
+     3.0,
+     66.0,
+     133.0,
+     773239.0
+    ],
+    [
+     2,
+     "hdb_levels",
+     285,
+     3.0,
+     33.0,
+     120.0,
+     11609808.0
+    ],
+    [
+     3,
+     "osm_levels",
+     366,
+     3.0,
+     7.5,
+     117.0,
+     5040584.0
+    ],
+    [
+     4,
+     "default",
+     3024,
+     6.0,
+     6.0,
+     6.0,
+     4779373.0
+    ]
+   ],
+   "with_indexes": {
+    "nodes": [
+     "Aggregate",
+     "Sort",
+     "Hash Join",
+     "Seq Scan",
+     "Hash",
+     "Seq Scan"
+    ],
+    "indexes": [],
+    "runs": 7,
+    "median_execution_ms": 7.38,
+    "median_planning_ms": 0.298
+   },
+   "indexes_disabled": {
+    "nodes": [
+     "Aggregate",
+     "Sort",
+     "Hash Join",
+     "Seq Scan",
+     "Hash",
+     "Seq Scan"
+    ],
+    "indexes": [],
+    "runs": 7,
+    "median_execution_ms": 7.222,
+    "median_planning_ms": 0.304
+   },
+   "expected_index_used": null,
+   "slowdown_without_indexes": 1.0
+  },
+  {
+   "id": "q4_tall_solids_3d_box",
+   "title": "3D query: LOD1 solids that reach above 40 m inside a 400 m box around the station building",
+   "file": "sql/queries/q4_tall_solids_3d_box.sql",
+   "expected_index": "building_solid_gix_nd",
+   "columns": [
+    "building_id",
+    "height_m",
+    "height_source",
+    "name"
+   ],
+   "rows": [
+    [
+     "way/672730542",
+     133.0,
+     "osm_height",
+     null
+    ],
+    [
+     "way/672730543",
+     133.0,
+     "osm_height",
+     null
+    ],
+    [
+     "way/452970092",
+     111.0,
+     "osm_height",
+     null
+    ],
+    [
+     "way/672730545",
+     111.0,
+     "osm_height",
+     null
+    ],
+    [
+     "way/104740112",
+     78.0,
+     "hdb_levels",
+     null
+    ],
+    [
+     "way/104740111",
+     75.0,
+     "hdb_levels",
+     null
+    ],
+    [
+     "way/104740113",
+     75.0,
+     "hdb_levels",
+     null
+    ],
+    [
+     "way/104740504",
+     75.0,
+     "hdb_levels",
+     null
+    ],
+    [
+     "way/104740110",
+     63.0,
+     "hdb_levels",
+     null
+    ],
+    [
+     "way/170066481",
+     48.0,
+     "hdb_levels",
+     null
+    ],
+    [
+     "way/170066502",
+     48.0,
+     "hdb_levels",
+     null
+    ],
+    [
+     "way/103158983",
+     45.0,
+     "hdb_levels",
+     null
+    ]
+   ],
+   "with_indexes": {
+    "nodes": [
+     "Sort",
+     "Nested Loop",
+     "Nested Loop",
+     "Index Scan",
+     "Index Scan",
+     "Index Scan"
+    ],
+    "indexes": [
+     "building_pkey",
+     "building_solid_gix_nd"
+    ],
+    "runs": 7,
+    "median_execution_ms": 0.175,
+    "median_planning_ms": 0.39
+   },
+   "indexes_disabled": {
+    "nodes": [
+     "Sort",
+     "Hash Join",
+     "Nested Loop",
+     "Seq Scan",
+     "Seq Scan",
+     "Hash",
+     "Seq Scan"
+    ],
+    "indexes": [],
+    "runs": 7,
+    "median_execution_ms": 24.58,
+    "median_planning_ms": 0.447
+   },
+   "expected_index_used": true,
+   "slowdown_without_indexes": 140.5
+  }
+ ]
+}
