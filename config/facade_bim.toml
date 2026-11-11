@@ -1,0 +1,69 @@
+# BIM -> GIS: IFC4 model of a FICTIONAL building -> CityJSON 2.0 (python -m lod1.ifc2cityjson).
+#
+# The building does not exist. It comes from the author's own public repository facade-bim (MIT), which models a
+# unitized curtain wall on an invented 8-storey office block. It is converted only to test the interoperability path
+# and is kept out of the Bishan model, in its own file, with fictional = true on the Building.
+
+[source]
+repository = "https://github.com/LUOaini1213/facade-bim"
+commit = "fac01b7f1cc2ca9103e49ead88a843be2806f234"
+path = "model/facade_bim.ifc"
+sha256 = "acb5cfb093079efb530d57c126164067ddb90b0b9d054752902b4e808ef4aaa7"
+licence = "MIT"
+copyright = "Copyright (c) 2026 Wenjie Luo"
+local_file = "data/raw/bim/facade_bim.ifc"
+
+# Used only when the IFC carries no IfcMapConversion (this one has none, and its IfcSite has no placement).
+# Same parameters as IfcMapConversion. The point is deliberately at sea, south-east of the main island: a fictional
+# building must not sit on, or be mistaken for, a real one. The converter measures the distance to the nearest URA
+# planning area (land) when data/raw/mp2019_planning_area.geojson is present and records it in the report.
+[placement]
+target_crs = "EPSG:3414"
+eastings = 35000.0
+northings = 25000.0
+orthogonal_height = 0.0
+x_axis_abscissa = 1.0
+x_axis_ordinate = 0.0
+scale = 1.0
+
+[elements]
+# IFC classes that become CityJSON BuildingConstructiveElement objects.
+classes = ["IfcPlate", "IfcSlab", "IfcMember"]
+
+# (property set, property) -> CityJSON attribute. kind: text | int | number | bool | length (converted from the
+# project length unit to metres).
+[mapping]
+"FacadeBIM_Panel.PanelID" = ["panel_id", "text"]
+"FacadeBIM_Panel.Elevation" = ["facade", "text"]
+"FacadeBIM_Panel.Level" = ["level", "text"]
+"FacadeBIM_Panel.Column" = ["column", "int"]
+"FacadeBIM_Panel.PanelType" = ["panel_type", "text"]
+"FacadeBIM_Panel.TypeName" = ["panel_type_name", "text"]
+"FacadeBIM_Panel.InstallSequence" = ["install_sequence", "int"]
+"FacadeBIM_Panel.InstallDate" = ["install_date", "text"]
+"Pset_PlateCommon.Reference" = ["reference", "text"]
+"Pset_PlateCommon.IsExternal" = ["is_external", "bool"]
+"Pset_PlateCommon.LoadBearing" = ["load_bearing", "bool"]
+"Qto_PlateBaseQuantities.Width" = ["depth_m", "length"]
+"Qto_PlateBaseQuantities.Perimeter" = ["perimeter_m", "length"]
+"Qto_PlateBaseQuantities.GrossArea" = ["gross_area_m2", "number"]
+"Qto_PlateBaseQuantities.GrossWeight" = ["gross_weight_kg", "number"]
+"FacadeBIM_Source.RhinoObjectID" = ["source_object_id", "text"]
+
+# Every property of a converted element that is not mapped must be listed here with a reason, or conversion fails.
+[dropped]
+duplicate = ["FacadeBIM_Source.RhinoDefinition", "FacadeBIM_RhinoUserText.pid", "FacadeBIM_RhinoUserText.elev",
+             "FacadeBIM_RhinoUserText.level", "FacadeBIM_RhinoUserText.col", "FacadeBIM_RhinoUserText.type",
+             "FacadeBIM_RhinoUserText.type_name", "FacadeBIM_RhinoUserText.seq",
+             "FacadeBIM_RhinoUserText.install_date", "FacadeBIM_RhinoUserText.stillage",
+             "FacadeBIM_RhinoUserText.truck", "FacadeBIM_RhinoUserText.delivery_date",
+             "FacadeBIM_RhinoUserText.weight_kg"]
+encoded_in_geometry = ["FacadeBIM_RhinoUserText.origin_x", "FacadeBIM_RhinoUserText.origin_y",
+                       "FacadeBIM_RhinoUserText.origin_z", "FacadeBIM_RhinoUserText.rot",
+                       "FacadeBIM_RhinoUserText.w_mm", "FacadeBIM_RhinoUserText.h_mm"]
+same_for_every_element = ["FacadeBIM_Source.GeometryScope", "FacadeBIM_Source.QuantityBasis"]
+out_of_scope_for_a_city_model = ["FacadeBIM_Panel.DeliveryDate", "FacadeBIM_Panel.Stillage", "FacadeBIM_Panel.Truck",
+                                 "FacadeBIM_RhinoUserText.vision_igu_m2", "FacadeBIM_RhinoUserText.spandrel_m2",
+                                 "FacadeBIM_RhinoUserText.louver_m2", "FacadeBIM_RhinoUserText.door_glass_m2",
+                                 "FacadeBIM_RhinoUserText.frame_alu_kg", "FacadeBIM_RhinoUserText.backpan_alu_kg",
+                                 "FacadeBIM_RhinoUserText.coping_alu_kg", "FacadeBIM_RhinoUserText.insulation_m2"]

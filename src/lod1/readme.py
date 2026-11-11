@@ -33,7 +33,13 @@ def context() -> dict:
     return {"r": results, "c": changes, "s": {s["key"]: s for s in manifest["sources"]},
             "d": {d["file"]: d for d in manifest.get("derived", [])},
             "h": _csv(out / "height_estimate_check.csv"), "u": _csv(out / "hdb_join_unmatched.csv"),
-            "m": json.loads(mutation.read_text(encoding="utf-8")) if mutation.exists() else {}}
+            "m": json.loads(mutation.read_text(encoding="utf-8")) if mutation.exists() else {},
+            "pg": json.loads((out / "postgis" / "load_report.json").read_text(encoding="utf-8")),
+            "pq": {q["id"]: q for q in json.loads(
+                (out / "postgis" / "query_report.json").read_text(encoding="utf-8"))["queries"]},
+            "bim": json.loads((out / "bim" / "ifc_to_cityjson_report.json").read_text(encoding="utf-8")),
+            "lin": json.loads((out / "metadata" / "lineage.json").read_text(encoding="utf-8")),
+            "md": json.loads((out / "metadata" / "bishan_lod1.metadata.json").read_text(encoding="utf-8"))}
 
 
 def _md_table(rows, cols):
@@ -116,6 +122,30 @@ def render_sources(ctx) -> str:
         "",
         f"- `schemas/cityjson-2.0.2/cityjson.min.schema.json`, from <{ctx['r']['schema_validation']['schema_source']}>"
         " (tag 2.0.2 of github.com/cityjson/specs, CC0-1.0).",
+        "",
+    ]
+    bim = ctx["bim"]["source"]
+    lines += [
+        "## Fictional building for the BIM to GIS test (IFC4)",
+        "",
+        f"- `{bim['path']}` of <{bim['repository']}> at commit `{bim['commit']}` (the author's own repository, "
+        f"{bim['licence']}, {bim['copyright']}).",
+        f"- Fetched by `python -m lod1.ifc2cityjson fetch` into `{bim['local_file']}` (git-ignored), SHA-256 "
+        f"`{bim['sha256']}`. Not committed; only the converted CityJSON is.",
+        "",
+        "## Reference documents",
+        "",
+        "- CityJSON 2.0.1 specification, <https://www.cityjson.org/specs/2.0.1/>: section *Building* (a "
+        "`BuildingConstructiveElement` or `BuildingStorey` must have a `parents` member, and its parent can be a "
+        "`Building`, `BuildingPart` or `BuildingRoom`) and section *Geometry templates* (`templates`, "
+        "`vertices-templates`, one reference vertex, a 4x4 `transformationMatrix` in row order).",
+        "- <https://www.cityjson.org/dev/geom-templates/>: the formula for world coordinates is only an image there. The "
+        "converter puts the translation in the reference point and only rotation in the matrix, so the two common "
+        "readings (with or without the matrix translation) give the same coordinates.",
+        "- Station building for query q2: Overpass API, 2026-11-09, `nwr[railway=station]` in the area's bounding box; "
+        "result recorded in the header of `sql/queries/q2_buildings_near_station.sql`.",
+        "- ISO 19115-1:2014 (metadata), ISO 19157-1 (data quality) and W3C PROV-DM: element names only, as used in "
+        "`outputs/metadata/`. The ISO texts themselves were not consulted (they are not freely available).",
         "",
     ]
     return "\n".join(lines)

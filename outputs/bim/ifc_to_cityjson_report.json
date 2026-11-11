@@ -1,0 +1,101 @@
+{
+ "source": {
+  "repository": "https://github.com/LUOaini1213/facade-bim",
+  "commit": "fac01b7f1cc2ca9103e49ead88a843be2806f234",
+  "path": "model/facade_bim.ifc",
+  "sha256": "acb5cfb093079efb530d57c126164067ddb90b0b9d054752902b4e808ef4aaa7",
+  "licence": "MIT",
+  "copyright": "Copyright (c) 2026 Wenjie Luo",
+  "local_file": "data/raw/bim/facade_bim.ifc",
+  "ifc_schema": "IFC4",
+  "length_unit_to_m": 0.001
+ },
+ "georeferencing": {
+  "method": "explicit placement in config/facade_bim.toml",
+  "target_crs": "EPSG:3414",
+  "eastings": 35000.0,
+  "northings": 25000.0,
+  "orthogonal_height": 0.0,
+  "x_axis_abscissa": 1.0,
+  "x_axis_ordinate": 0.0,
+  "scale": 1.0
+ },
+ "objects_in": {
+  "IfcPlate": 810,
+  "IfcSlab": 9,
+  "IfcMember": 4,
+  "IfcBuilding": 1,
+  "IfcBuildingStorey": 9
+ },
+ "objects_out": {
+  "Building": 1,
+  "BuildingStorey": 9,
+  "BuildingConstructiveElement": 823
+ },
+ "geometry": {
+  "templates": 5,
+  "template_vertices": 536,
+  "template_triangles": 864,
+  "instances": 810,
+  "explicit_elements": 13,
+  "max_instance_deviation_m": 7.28e-12,
+  "envelope_closed": true,
+  "envelope_height_m": 33.04,
+  "lowest_vertex_m": -0.25,
+  "envelope_footprint_m2": 1188.18
+ },
+ "attributes": {
+  "properties_on_converted_elements": 48,
+  "mapped_properties": 16,
+  "dropped_properties": {
+   "duplicate": 13,
+   "encoded_in_geometry": 6,
+   "same_for_every_element": 2,
+   "out_of_scope_for_a_city_model": 11
+  },
+  "read_back": {
+   "values_compared": 12960,
+   "values_differing": 0
+  }
+ },
+ "not_carried_over": {
+  "IfcBuildingElementPart objects (merged into the templates; their 8-9 properties each are lost)": 7464,
+  "IfcMaterial (no material in the converted geometry)": 7,
+  "IfcStyledItem (colours)": 72,
+  "IfcTask (4D schedule; install_date is kept per panel)": 950,
+  "IfcCurtainWall objects (kept only as the curtain_wall attribute)": 36
+ },
+ "validation": {
+  "schema": "CityJSON v2.0.2 (official JSON Schema)",
+  "schema_source": "https://github.com/cityjson/specs/blob/2.0.2/schemas/cityjson.min.schema.json",
+  "validator": "jsonschema (Draft 7), per-type branch",
+  "schema_valid": true,
+  "schema_errors": [],
+  "cjval": "valid",
+  "cjval_checks": {
+   "json_syntax": "ok",
+   "schema": "ok",
+   "extensions": "ok",
+   "parents_children_consistency": "ok",
+   "wrong_vertex_index": "ok",
+   "semantics_arrays": "ok",
+   "textures": "ok",
+   "materials": "ok",
+   "extra_root_properties": "ok",
+   "duplicate_vertices": "ok",
+   "unused_vertices": "ok"
+  }
+ },
+ "placement_check": {
+  "distance_to_bishan_boundary_m": 11838,
+  "distance_to_nearest_planning_area_m": 4320,
+  "planning_areas_checked": 55,
+  "planning_area_file_sha256": "f23856251b467089f788d0fff72ef5a38e753f21aa69b4352401d7ed50d380cc"
+ },
+ "output": {
+  "file": "outputs/bim/facade_bim.city.json",
+  "bytes": 703101,
+  "city_objects": 833,
+  "vertices": 934
+ }
+}

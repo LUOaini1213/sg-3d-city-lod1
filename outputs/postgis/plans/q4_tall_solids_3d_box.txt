@@ -1,0 +1,21 @@
+Sort  (cost=20.00..20.01 rows=4 width=43) (actual time=0.130..0.131 rows=12 loops=1)
+  Sort Key: b.height_m DESC, s.building_id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=53
+  ->  Nested Loop  (cost=2.22..19.96 rows=4 width=43) (actual time=0.062..0.119 rows=12 loops=1)
+        Buffers: shared hit=53
+        ->  Nested Loop  (cost=1.94..17.99 rows=4 width=14) (actual time=0.054..0.080 rows=12 loops=1)
+              Buffers: shared hit=17
+              ->  Index Scan using building_pkey on building  (cost=0.28..8.30 rows=1 width=197) (actual time=0.005..0.006 rows=1 loops=1)
+                    Index Cond: (building_id = 'way/93841127'::text)
+                    Buffers: shared hit=3
+              ->  Index Scan using building_solid_gix_nd on building_solid s  (cost=1.66..9.68 rows=1 width=1662) (actual time=0.033..0.057 rows=12 loops=1)
+                    Index Cond: (solid &&& st_setsrid((st_3dmakebox(st_makepoint(st_xmin((st_expand(building.footprint, '400'::double precision))::box3d), st_ymin((st_expand(building.footprint, '400'::double precision))::box3d), '40'::double precision), st_makepoint(st_xmax((st_expand(building.footprint, '400'::double precision))::box3d), st_ymax((st_expand(building.footprint, '400'::double precision))::box3d), '1000'::double precision)))::geometry, 3414))
+                    Buffers: shared hit=14
+        ->  Index Scan using building_pkey on building b  (cost=0.28..0.49 rows=1 width=43) (actual time=0.003..0.003 rows=1 loops=12)
+              Index Cond: (building_id = s.building_id)
+              Buffers: shared hit=36
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.371 ms
+Execution Time: 0.166 ms

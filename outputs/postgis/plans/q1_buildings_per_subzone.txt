@@ -1,0 +1,19 @@
+Sort  (cost=67.07..67.08 rows=3 width=155) (actual time=7.321..7.322 rows=3 loops=1)
+  Sort Key: s.subzone_code
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=763
+  ->  HashAggregate  (cost=66.53..67.05 rows=3 width=155) (actual time=7.301..7.312 rows=3 loops=1)
+        Group Key: s.subzone_code
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=763
+        ->  Nested Loop  (cost=0.15..64.05 rows=165 width=2486) (actual time=0.064..5.536 rows=3683 loops=1)
+              Buffers: shared hit=761
+              ->  Seq Scan on planning_subzone s  (cost=0.00..2.03 rows=3 width=2467) (actual time=0.013..0.017 rows=3 loops=1)
+                    Buffers: shared hit=2
+              ->  Index Scan using building_anchor_gix on building b  (cost=0.15..20.66 rows=1 width=51) (actual time=0.032..1.658 rows=1228 loops=3)
+                    Index Cond: (anchor @ s.geom)
+                    Filter: st_contains(s.geom, anchor)
+                    Rows Removed by Filter: 219
+                    Buffers: shared hit=757
+Planning Time: 0.538 ms
+Execution Time: 7.373 ms

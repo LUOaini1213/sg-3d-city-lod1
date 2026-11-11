@@ -7,3 +7,6 @@ matplotlib==3.11.2
 pytest==9.2.0
 # cjval's Python binding; wheels are published for Windows and macOS only.
 cjvalpy==0.4.1; sys_platform == "win32" or sys_platform == "darwin"
+# PostGIS layer and IFC -> CityJSON conversion.
+psycopg[binary]==3.2.13
+ifcopenshell==0.8.5

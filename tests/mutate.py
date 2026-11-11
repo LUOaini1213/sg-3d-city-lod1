@@ -66,6 +66,45 @@ MUTANTS = [
      "quarantine gate 10x too permissive"),
 ]
 
+# Mutants of the PostGIS / BIM / governance code: (id, file, original, mutated, bug, test files run, needs database).
+# Each runs only the tests of its own module (a lower bound on what the whole suite would catch); the database
+# mutants are skipped, not counted, when no PostGIS server is configured (LOD1_PG_DSN unset).
+NEW_MUTANTS = [
+    ("N01", "src/lod1/db.py", 'return format(translate[axis] + scale[axis] * v, "f")',
+     'return format(translate[axis] - scale[axis] * v, "f")', "vertex offsets subtracted", ["tests/test_db_rows.py"],
+     False),
+    ("N02", "src/lod1/db.py", "pts = [verts[i] for i in ring] + [verts[ring[0]]]", "pts = [verts[i] for i in ring]",
+     "rings written without their closing vertex", ["tests/test_db_rows.py"], False),
+    ("N03", "src/lod1/db.py", '"DO UPDATE SET {} WHERE ({}) IS DISTINCT FROM ({})"',
+     '"DO UPDATE SET {} WHERE ({}) IS NOT DISTINCT FROM ({}) OR TRUE"', "merge rewrites unchanged rows",
+     ["tests/test_postgis.py"], True),
+    ("N04", "src/lod1/db.py", '"DELETE FROM {t} t WHERE NOT EXISTS', '"DELETE FROM {t} t WHERE FALSE AND NOT EXISTS',
+     "rows missing from the new release are never deleted", ["tests/test_postgis.py"], True),
+    ("N05", "src/lod1/db.py", "for table in reversed(list(TABLES)):", "for table in list(TABLES):",
+     "deletes run parents first (child deletions go uncounted)", ["tests/test_postgis.py"], True),
+    ("N06", "src/lod1/db.py", "(v <= CHECK_TOLERANCE[k])", "(v <= 10 * CHECK_TOLERANCE[k])",
+     "check tolerance 10x too loose", ["tests/test_db_rows.py"], False),
+    ("N07", "src/lod1/db.py", "WHERE d.n <> 1 OR r.n IS DISTINCT FROM 1", "WHERE d.n <> 1",
+     "edge check ignores missing reverse edges", ["tests/test_postgis.py"], True),
+    ("N08", "sql/schema.sql", "CHECK (height_m > 0 AND height_m <= 250)", "CHECK (height_m >= 0 AND height_m <= 250)",
+     "database accepts a height of zero", ["tests/test_postgis.py"], True),
+    ("N09", "src/lod1/ifc2cityjson.py", "[[c, -n, 0, mc[", "[[c, n, 0, mc[",
+     "map rotation matrix not orthogonal", ["tests/test_ifc2cityjson.py"], False),
+    ("N10", "src/lod1/ifc2cityjson.py", "r = georef[:3, :3] @ placement[:3, :3]",
+     "r = placement[:3, :3] @ georef[:3, :3]", "instance rotation composed in the wrong order",
+     ["tests/test_ifc2cityjson.py"], False),
+    ("N11", "src/lod1/ifc2cityjson.py", "                unknown.append(key)", "                pass",
+     "unlisted IFC properties dropped silently", ["tests/test_ifc2cityjson.py"], False),
+    ("N12", "src/lod1/ifc2cityjson.py", "return round(float(value) * unit_scale, 6)", "return round(float(value), 6)",
+     "lengths not converted from the IFC unit", ["tests/test_ifc2cityjson.py"], False),
+    ("N13", "src/lod1/governance.py", '    if "ODbL-1.0" in upstream:', "    if False:",
+     "ODbL share-alike not propagated", ["tests/test_governance.py"], False),
+    ("N14", "src/lod1/governance.py", 'if "min" in e and x < e["min"]', 'if "min" in e and x < e["min"] - 1',
+     "dictionary minimum checked too loosely", ["tests/test_governance.py"], False),
+    ("N15", "src/lod1/governance.py", "vals = v if isinstance(v, list) else [v]", "vals = [v]",
+     "list attributes checked as one value", ["tests/test_governance.py"], False),
+]
+
 
 def copy_tree():
     if WORK.exists():
@@ -74,8 +113,8 @@ def copy_tree():
         ".git", ".venv", ".mutation", "raw", "__pycache__", "*.pyc", ".pytest_cache", "figures"))
 
 
-def run_pytest(extra=()):
-    cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *extra, "tests"]
+def run_pytest(extra=(), tests=("tests",)):
+    cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *extra, *tests]
     # MUTATION_RUN skips the README / mutation-report checks: they only compare committed files with each other.
     env = {**os.environ, "MUTATION_RUN": "1"}
     p = subprocess.run(cmd, cwd=WORK, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
@@ -88,7 +127,7 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args(argv)
     if args.list:
-        for m in MUTANTS:
+        for m in MUTANTS + NEW_MUTANTS:
             print(m[0], m[1], "-", m[4])
         return 0
     copy_tree()
@@ -120,15 +159,40 @@ def main(argv=None):
         status = "killed" if code != 0 else "survived"
         rows.append({"id": mid, "file": rel, "bug": what, "status": status, "pytest": tail})
         print(mid, status.upper(), "-", what, "|", tail, flush=True)
+    have_db = bool(os.environ.get("LOD1_PG_DSN"))
+    for mid, rel, old, new, what, tests, needs_db in NEW_MUTANTS:
+        if needs_db and not have_db:
+            rows.append({"id": mid, "file": rel, "bug": what, "status": "skipped: no database"})
+            print(mid, "SKIPPED (no LOD1_PG_DSN)", flush=True)
+            continue
+        path = WORK / rel
+        text = path.read_text(encoding="utf-8")
+        n = text.count(old)
+        if n != 1:
+            rows.append({"id": mid, "file": rel, "bug": what, "status": f"target found {n} times"})
+            print(mid, "TARGET NOT UNIQUE", n)
+            continue
+        path.write_text(text.replace(old, new), encoding="utf-8")
+        if rel.endswith(".py"):
+            py_compile.compile(str(path), doraise=True)
+        code, tail = run_pytest(["-x"], tests)
+        path.write_text(text, encoding="utf-8")
+        status = "killed" if code != 0 else "survived"
+        rows.append({"id": mid, "file": rel, "bug": what, "status": status, "pytest": tail})
+        print(mid, status.upper(), "-", what, "|", tail, flush=True)
+    ran = [r for r in rows if not r["status"].startswith("skipped")]
     killed = sum(r["status"] == "killed" for r in rows)
-    report = {"baseline_tests": baseline, "mutants": len(MUTANTS), "killed": killed,
+    new_ran = [r for r in ran if r["id"].startswith("N")]
+    report = {"baseline_tests": baseline, "mutants": len(ran), "killed": killed,
               "survived": [r["id"] for r in rows if r["status"] == "survived"],
-              "invalid": [r["id"] for r in rows if r["status"] not in ("killed", "survived")],
+              "invalid": [r["id"] for r in ran if r["status"] not in ("killed", "survived")],
+              "skipped": [r["id"] for r in rows if r["status"].startswith("skipped")],
+              "new_code": {"mutants": len(new_ran), "killed": sum(r["status"] == "killed" for r in new_ran)},
               "results": rows}
     REPORT.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"killed {killed}/{len(MUTANTS)}")
+    print(f"killed {killed}/{len(ran)}")
     shutil.rmtree(WORK.parent, ignore_errors=True)
-    return 0 if killed == len(MUTANTS) else 1
+    return 0 if killed == len(ran) else 1
 
 
 if __name__ == "__main__":

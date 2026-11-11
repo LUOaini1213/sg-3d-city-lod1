@@ -1,0 +1,19 @@
+GroupAggregate  (cost=29.12..29.23 rows=3 width=112) (actual time=1.528..1.559 rows=4 loops=1)
+  Group Key: b.height_source
+  Buffers: shared hit=108
+  ->  Sort  (cost=29.12..29.13 rows=3 width=19) (actual time=1.362..1.382 rows=420 loops=1)
+        Sort Key: b.height_source
+        Sort Method: quicksort  Memory: 44kB
+        Buffers: shared hit=108
+        ->  Nested Loop  (cost=0.55..29.10 rows=3 width=19) (actual time=0.054..1.200 rows=420 loops=1)
+              Buffers: shared hit=108
+              ->  Index Scan using building_pkey on building  (cost=0.28..8.30 rows=1 width=197) (actual time=0.018..0.020 rows=1 loops=1)
+                    Index Cond: (building_id = 'way/93841127'::text)
+                    Buffers: shared hit=3
+              ->  Index Scan using building_footprint_gix on building b  (cost=0.27..20.79 rows=1 width=216) (actual time=0.025..1.123 rows=420 loops=1)
+                    Index Cond: (footprint && st_expand(building.footprint, '400'::double precision))
+                    Filter: st_dwithin(footprint, building.footprint, '400'::double precision)
+                    Rows Removed by Filter: 69
+                    Buffers: shared hit=105
+Planning Time: 2.770 ms
+Execution Time: 1.609 ms

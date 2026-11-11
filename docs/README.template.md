@@ -135,6 +135,114 @@ already covers at least {{ r.config.change_cover_min | pct }} of the footprint.
 
 These are changes in the *map*, not verified changes on the ground.
 
+## Data engineering layer: PostGIS, BIM to GIS, metadata
+
+### PostGIS
+
+`sql/schema.sql` turns the outputs into a relational model in SVY21 (SRID 3414): {{ pg.tables | len }} tables with
+primary and foreign keys, CHECK constraints that mirror `config/bishan.toml` (height above zero and below the ceiling,
+the sliver threshold, valid footprints, closed code lists), GiST indexes on footprints, anchor points and subzones,
+an n-dimensional GiST index on the LOD1 solids (`PolyhedralSurfaceZ`), B-tree indexes on the attribute filters, a
+read-only role `lod1_reader`, and the data dictionary written into the catalogue as column comments.
+`python -m lod1.db load` merges the outputs into the database: COPY into staging tables, then
+`INSERT ... ON CONFLICT DO UPDATE` only where a row differs, then deletes of rows that left the release, in one
+transaction, with one `load_audit` row per load. `python -m lod1.db report` loads a scratch schema twice and writes
+`outputs/postgis/load_report.json` and `query_report.json`.
+
+| Table | Rows |
+|---|---:|
+| `building` | {{ pg.tables.building | , }} |
+| `building_solid` | {{ pg.tables.building_solid | , }} |
+| `building_hdb_join` / `hdb_block` | {{ pg.tables.building_hdb_join | , }} / {{ pg.tables.hdb_block | , }} |
+| `building_qa_flag` / `qa_finding` | {{ pg.tables.building_qa_flag | , }} / {{ pg.tables.qa_finding | , }} |
+| `change_record` | {{ pg.tables.change_record | , }} |
+| `planning_subzone` | {{ pg.tables.planning_subzone }} |
+
+- **Idempotent:** the second load of the same outputs inserted, updated and deleted {{ pg.second_load_changed_rows }}
+  rows. A test changes one building and drops another and checks that exactly those rows move.
+- **Checked again inside the database:** {{ pg.checks.solids_failing_directed_edge_check }} solids fail a
+  directed-edge closedness test written in SQL (every edge once, its reverse once, inner rings included);
+  {{ pg.checks.solid_top_not_at_height }} roofs differ from `height_m`; the largest difference between `ST_Area` of a
+  footprint and its `footprint_area_m2` attribute is {{ pg.checks.max_footprint_area_difference_m2 }} m² (the attribute
+  is rounded to two decimals); {{ pg.checks.anchors_outside_every_subzone }} buildings fall outside every URA subzone; PostGIS
+  `ST_Transform` and pyproj agree on the subzone boundaries to {{ pg.checks.max_postgis_vs_pyproj_subzone_m | .1e }} m.
+- **A PostGIS finding:** `ST_IsClosed` calls {{ pg.observations.solids_open_by_st_isclosed }} solids open: exactly the
+  {{ pg.observations.solids_with_inner_ring_faces }} whose ground and roof faces have inner rings (courtyards). A
+  hand-built closed block with a courtyard reproduces it in `tests/test_postgis.py`, so the gate uses the SQL edge
+  test instead.
+
+Documented queries (`sql/queries/`), median of {{ pq.q1_buildings_per_subzone.with_indexes.runs }} runs of
+`EXPLAIN (ANALYZE)` with and without index scans; plans in `outputs/postgis/plans/`:
+
+| Query | Rows | ms, indexes | ms, no index scans | Index used |
+|---|---:|---:|---:|---|
+| {{ pq.q1_buildings_per_subzone.title }} | {{ pq.q1_buildings_per_subzone.rows | len }} | {{ pq.q1_buildings_per_subzone.with_indexes.median_execution_ms }} | {{ pq.q1_buildings_per_subzone.indexes_disabled.median_execution_ms }} | `{{ pq.q1_buildings_per_subzone.expected_index }}` |
+| {{ pq.q2_buildings_near_station.title }} | {{ pq.q2_buildings_near_station.rows | len }} | {{ pq.q2_buildings_near_station.with_indexes.median_execution_ms }} | {{ pq.q2_buildings_near_station.indexes_disabled.median_execution_ms }} | `{{ pq.q2_buildings_near_station.expected_index }}` |
+| {{ pq.q3_height_statistics.title }} | {{ pq.q3_height_statistics.rows | len }} | {{ pq.q3_height_statistics.with_indexes.median_execution_ms }} | {{ pq.q3_height_statistics.indexes_disabled.median_execution_ms }} | none (aggregate over every row) |
+| {{ pq.q4_tall_solids_3d_box.title }} | {{ pq.q4_tall_solids_3d_box.rows | len }} | {{ pq.q4_tall_solids_3d_box.with_indexes.median_execution_ms }} | {{ pq.q4_tall_solids_3d_box.indexes_disabled.median_execution_ms }} | `{{ pq.q4_tall_solids_3d_box.expected_index }}` |
+
+Measured once on PostgreSQL {{ pg.environment.postgresql }} with PostGIS {{ pg.environment.postgis }} on one Windows machine. With
+{{ pg.tables.building | , }} buildings the absolute times are small; the point is the plan shape, which the tests
+check (row results and the index used), not the milliseconds, which they do not.
+
+### BIM to GIS: IFC to CityJSON
+
+`python -m lod1.ifc2cityjson` converts an IFC4 model with ifcopenshell into `outputs/bim/facade_bim.city.json`. The
+building is **fictional**: it comes from the author's own public repository facade-bim (MIT), a curtain-wall model of
+an invented office block. It stays in its own file, carries `fictional: true`, and is placed at sea, not in Bishan.
+
+| IFC | CityJSON 2.0 |
+|---|---|
+| `IfcBuilding` | `Building` with an LOD1 `Solid` (convex hull of all element vertices, extruded to the highest one) |
+| `IfcBuildingStorey` ({{ bim.objects_in.IfcBuildingStorey }}) | `BuildingStorey` ({{ bim.objects_out.BuildingStorey }}), name and elevation |
+| `IfcPlate` / `IfcSlab` / `IfcMember` ({{ bim.objects_in.IfcPlate }} / {{ bim.objects_in.IfcSlab }} / {{ bim.objects_in.IfcMember }}) | `BuildingConstructiveElement` ({{ bim.objects_out.BuildingConstructiveElement }}) |
+| panel built from mapped parts (`IfcRepresentationMap`) | `GeometryInstance` of one of {{ bim.geometry.templates }} geometry templates ({{ bim.geometry.instances }} instances) |
+| element with its own geometry | explicit `MultiSurface` ({{ bim.geometry.explicit_elements }} elements) |
+
+- **Geometry check:** every instance re-expanded from its template, reference point and matrix matches the
+  IfcOpenShell geometry engine's own world coordinates to {{ bim.geometry.max_instance_deviation_m }} m.
+- **Properties:** of the {{ bim.attributes.properties_on_converted_elements }} property definitions on the converted
+  elements, {{ bim.attributes.mapped_properties }} become attributes (lengths converted to metres); the rest are listed
+  in `config/facade_bim.toml` by reason ({{ bim.attributes.dropped_properties.duplicate }} duplicates,
+  {{ bim.attributes.dropped_properties.encoded_in_geometry }} encoded in the geometry,
+  {{ bim.attributes.dropped_properties.same_for_every_element }} identical on every element,
+  {{ bim.attributes.dropped_properties.out_of_scope_for_a_city_model }} fabrication and logistics detail), and the
+  converter fails on any property that is neither mapped nor listed. Reading the written file back,
+  {{ bim.attributes.read_back.values_differing }} of {{ bim.attributes.read_back.values_compared | , }} mapped values
+  differ from the IFC.
+- **Not carried over:** parts are merged into the templates, and CityJSON core has no place for the rest:
+
+{{ bim.not_carried_over | kv:IFC content,count }}
+
+- **Georeferencing:** the file has no `IfcMapConversion` and its `IfcSite` has no placement, so the converter uses
+  the {{ bim.georeferencing.method }}, with the same parameters as an `IfcMapConversion` (a file that has one uses
+  it). The point is {{ bim.placement_check.distance_to_nearest_planning_area_m | , }} m from the nearest of the
+  {{ bim.placement_check.planning_areas_checked }} URA planning areas, i.e. at sea, and
+  {{ bim.placement_check.distance_to_bishan_boundary_m | , }} m from Bishan.
+- **Validation:** CityJSON v2.0.2 JSON Schema {{ bim.validation.schema_valid | validity }}, cjval {{ bim.validation.cjval }}.
+
+### Metadata, lineage, licences and lifecycle
+
+`python -m lod1.governance` writes, from committed files only:
+
+- `outputs/metadata/bishan_lod1.metadata.json`: the core elements of {{ md.metadataStandardName }}: title, abstract,
+  dates, topic, extent (WGS84 bounding box and the two snapshot dates), reference system
+  {{ md.referenceSystemInfo.code }}, resolution, formats, licence and lineage statement, and data-quality results
+  named after the ISO data-quality elements (completeness, logical consistency, thematic accuracy; positional accuracy is stated as not
+  assessed).
+- `outputs/metadata/lineage.json`: {{ lin.sources | len }} sources (URL, retrieval time, SHA-256), {{ lin.steps | len }}
+  process steps and {{ lin.outputs | len }} outputs, each with its SHA-256 and the licence it inherits: every output
+  derived from OpenStreetMap is ODbL (share-alike), derivatives of a single data.gov.sg dataset keep the Singapore
+  Open Data Licence, and the converted fictional building keeps facade-bim's MIT licence.
+- `docs/data_dictionary.md` (from `config/data_dictionary.toml`): type, unit, source, required and allowed values of
+  every model attribute and every database column. Every building of the model is checked against it.
+
+Lifecycle: a release is identified by area and OSM snapshot date and tied to the model file by its SHA-256
+(`dataset_release`); loads are merges with an audit row each; what changed between snapshots is in `change_record`;
+raw downloads are not kept in the repository but are pinned by SHA-256 and can be fetched again; a release is
+superseded by loading the next one, and the previous state remains in git history. The data are public open data
+about buildings; the OSM extract keeps no user names or ids (a test checks this).
+
 ## Outputs
 
 | File | What |
@@ -146,10 +254,14 @@ These are changes in the *map*, not verified changes on the ground.
 | `outputs/qa_report.md`, `qa_report.json` | QA findings, per object |
 | `outputs/changes.json` | change detection, with ids |
 | `outputs/hdb_join_unmatched.csv`, `hdb_join_mismatches.csv`, `height_estimate_check.csv` | the rows behind the join and height checks |
+| `outputs/postgis/` | load and query reports of the PostGIS layer, query plans |
+| `outputs/bim/` | the fictional IFC building as CityJSON, and the conversion report |
+| `outputs/metadata/` | metadata record and lineage |
 
 Each `Building` carries `osm_id`, `height_m`, `height_source`, `footprint_area_m2`, the OSM address, and, when
 joined, `hdb_blk_no`, `hdb_street`, `hdb_max_floor_lvl`, `hdb_join` (`address` / `spatial`) and
-`yearOfConstruction`; `qa_flags` lists any warnings. A footprint made of disjoint parts becomes a `Building` with
+`yearOfConstruction`; `qa_flags` lists footprint and height warnings (HDB join warnings are in the QA report and
+the `qa_finding` table). A footprint made of disjoint parts becomes a `Building` with
 `BuildingPart` children, because CityJSON does not allow a `MultiSolid` on a `Building`.
 
 To look at the model: drop the `.city.json` into [ninja](https://ninja.cityjson.org/) or the `.glb` into any glTF
@@ -168,7 +280,16 @@ python -m lod1.pipeline      # data/derived/ -> outputs/  (offline, about a minu
 python -m lod1.figures       # outputs/figures/height_source_map.png
 python -m lod1.readme        # README.md and docs/sources.md from the templates and outputs
 python -m pytest -q tests    # unit, invariant, end-to-end and README checks
-python tests/mutate.py       # mutation test of the test suite (about 20 pytest runs)
+python tests/mutate.py       # mutation test of the test suite
+python -m lod1.governance    # outputs/metadata/ and docs/data_dictionary.md
+
+# PostGIS (needs a server; LOD1_PG_DSN=postgresql://user@localhost:5432/db)
+python -m lod1.db load      # merge outputs/ into schema lod1
+python -m lod1.db report    # outputs/postgis/ from a scratch schema
+
+# BIM to GIS (online fetch of the pinned IFC, then offline)
+python -m lod1.ifc2cityjson fetch
+python -m lod1.ifc2cityjson
 
 # Refresh the inputs (online): downloads into data/raw/ (git-ignored) and rewrites data/sources.json
 python -m lod1.fetch
@@ -241,10 +362,16 @@ volume formula off, sliver threshold too small, height of zero accepted, OSM lev
 `ST` read as *Street*, a too-loose spatial join, swapped lat/lon in the inverse transform, a loose invariant
 tolerance, and so on) are planted one at a time in a copy of the repository, after the unmodified suite has passed
 there ({{ m.baseline_tests }} tests; the checks that only compare committed files with each other are skipped in the
-copy). Killed: **{{ m.killed }} of {{ m.mutants }}**. Details: `outputs/mutation_report.json`.
+copy). Killed: **{{ m.killed }} of {{ m.mutants }}**. Of these, {{ m.new_code.mutants }} are in the PostGIS, IFC and
+governance code (a merge that rewrites unchanged rows, deletes never applied, an edge check that ignores reverse
+edges, a database that accepts a zero height, a wrong rotation order for template instances, lengths left in
+millimetres, ODbL not propagated, ...); each runs that module's tests, against a real PostGIS for the database
+ones: **{{ m.new_code.killed }} of {{ m.new_code.mutants }}** killed. Details: `outputs/mutation_report.json`.
 
 CI (GitHub Actions) installs the pinned requirements, runs the tests, re-runs the pipeline from `data/derived/` and
-checks that the results match the committed ones, and runs the mutation test.
+checks that the results match the committed ones, and runs the mutation test. A separate Linux job runs the
+database tests against a `postgis/postgis` service container (`LOD1_REQUIRE_DB` set, so they cannot pass by being
+skipped); without a server the database tests are skipped.
 
 ## Limitations
 
@@ -261,6 +388,14 @@ checks that the results match the committed ones, and runs the mutation test.
 - **The previous snapshot** is joined to the current HDB table, so a height change between snapshots can come
   from a join that only succeeds now.
 - **Change detection sees the map, not the ground.**
+- **Query timings are from one machine** and are not compared by any test; row results and index use are.
+- **The IFC conversion is not re-run in CI**: the IFC is fetched, not committed, and CI runs offline. Tests check
+  the committed output (schema, counts, instance geometry, report) and the transform and mapping code.
+- **The fictional building is not georeferenced by its author**; its placement is a documented choice.
+- **Metadata** follow the ISO core element names in JSON; there is no ISO XML encoding and no validation against an
+  ISO schema.
+- **No ArcGIS, ArcPy or FME**: they are commercial; the equivalents here are PostGIS, ifcopenshell, shapely and
+  pyproj.
 - **cjval** runs where `cjvalpy` publishes wheels (Windows, macOS). CI runs on Linux and Windows; cjval runs in
   the Windows job, the JSON Schema check in both.
 
@@ -272,6 +407,8 @@ checks that the results match the committed ones, and runs the mutation test.
 | HDB Property Information (`{{ s.hdb_property.dataset_id }}`) | Housing & Development Board, data.gov.sg | Singapore Open Data Licence v1.0 | rows for the area's town and its OSM streets |
 | HDB Existing Building (`{{ s.hdb_existing_building.dataset_id }}`) | Housing & Development Board, data.gov.sg | Singapore Open Data Licence v1.0 | footprints touching the area |
 | Master Plan 2019 Planning Area Boundary (No Sea) (`{{ s.planning_area_boundary.dataset_id }}`) | Urban Redevelopment Authority, data.gov.sg | Singapore Open Data Licence v1.0 | the area's polygon |
+| Master Plan 2019 Subzone Boundary (No Sea) (`{{ s.planning_subzone_boundary.dataset_id }}`) | Urban Redevelopment Authority, data.gov.sg | Singapore Open Data Licence v1.0 | the area's subzones (PostGIS layer only) |
+| facade-bim IFC4 model (fictional building) | the author's own repository | MIT | no; fetched by commit and SHA-256, only the converted CityJSON is committed |
 | CityJSON v2.0.2 JSON Schema | cityjson/specs | CC0-1.0 | `schemas/` |
 
 Full source list with URLs, retrieval times and SHA-256: [docs/sources.md](docs/sources.md). The data.gov.sg
@@ -285,17 +422,21 @@ Data Licence v1.0, which allows redistribution with attribution.
   Building and the URA Master Plan 2019 Planning Area Boundary, accessed from data.gov.sg (dates in
   `docs/sources.md`), made available under the terms of the
   [Singapore Open Data Licence version 1.0](https://data.gov.sg/open-data-licence).
+- `outputs/bim/` derives only from the MIT-licensed facade-bim IFC and is MIT; `outputs/metadata/lineage.json`
+  records the licence of every output.
 - Raw downloads (`data/raw/`) are not committed; `python -m lod1.fetch` re-creates them.
 
 ## Repository layout
 
 ```
 config/bishan.toml          every assumption and threshold
+config/data_dictionary.toml every attribute and column; config/facade_bim.toml: IFC source, placement, mapping
+sql/                        PostGIS schema and the documented queries
 src/lod1/                   fetch, prepare, osm, address, buildings, join, heights, extrude, cityjson, gltf,
-                            changes, qa, report, pipeline, figures, readme
+                            changes, qa, report, pipeline, figures, readme, db, ifc2cityjson, governance
 data/derived/               small committed inputs (see Data and licences)
 data/sources.json           provenance manifest (URL, dataset id, retrieval time, SHA-256)
-outputs/                    model, reports, results.json, mutation_report.json, figures/
+outputs/                    model, reports, results.json, mutation_report.json, figures/, postgis/, bim/, metadata/
 schemas/cityjson-2.0.2/     official CityJSON schema
 tests/                      pytest suite and mutate.py
 docs/                       README template and generated sources.md
