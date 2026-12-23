@@ -8,6 +8,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
+import mutate
 from conftest import ROOT
 from lod1 import cityjson, gltf
 from lod1.extrude import GROUND, shell_is_closed, shell_volume, surface_vector_area
@@ -105,3 +106,7 @@ def test_unmatched_csv_matches_results(results):
 def test_mutation_report_all_killed():
     rep = json.loads((OUT / "mutation_report.json").read_text(encoding="utf-8"))
     assert rep["killed"] == rep["mutants"] and rep["survived"] == [] and rep["invalid"] == []
+    # The report covers exactly the mutants defined now, none of them skipped.
+    assert rep["skipped"] == []
+    assert [(r["id"], r["file"], r["bug"]) for r in rep["results"]] == [
+        (m[0], m[1], m[4]) for m in mutate.MUTANTS + mutate.NEW_MUTANTS]

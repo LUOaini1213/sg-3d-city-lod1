@@ -10,10 +10,14 @@ schema.
 > endorsed by any agency. All inputs are open data; their licences are listed under
 > [Data and licences](#data-and-licences).
 
-The interesting part is not the extrusion, which is simple, but the checks around it: which inputs can be trusted,
-how much of the model rests on an assumption, and what changed between two snapshots. Every number below is
-filled in from `outputs/results.json` (written by the pipeline); `tests/test_readme.py` fails if this file and that
-JSON disagree.
+**Main limit: 82.1% of the 3,683 buildings (55.1% of the footprint area) have an assumed height,
+a flagged default of 6.0 m.** Only 8 use a tagged height; the rest are storey counts × 3.0 m, which could
+not be validated. Use the model for footprints and coverage, not for heights, volumes, shadow or floor area.
+
+What was found: 285 of 293 HDB blocks (97.3%) join to a footprint; 46 of the 54 OSM `height`
+tags say zero and are rejected; 2 invalid or duplicate footprints are left out. The extrusion is simple; the work is in
+the checks around it. The result numbers in this file are filled in from the committed files in `outputs/`, and
+`tests/test_readme.py` fails if they disagree.
 
 ![Height source per building](outputs/figures/height_source_map.png)
 
@@ -25,7 +29,7 @@ Information as published on 2026-10-08.
 | | |
 |---|---|
 | Buildings in the model | 3,683 |
-| Footprint area | 144.6 ha (19.0% of the planning area) |
+| Footprint area, summed over buildings (overlapping pairs count twice) | 144.6 ha (19.0% of the planning area) |
 | OSM building elements touching the area | 3,755 (6 outside the boundary, 64 excluded by type, 2 quarantined) |
 | HDB blocks of the town joined to a footprint | 285 of 293 (97.3%): 266 by address (90.8%), 19 by the spatial fallback |
 | Address joins confirmed by HDB's own footprints | 262 of 263 checkable (99.6%) |
@@ -43,8 +47,8 @@ Information as published on 2026-10-08.
 | `osm_levels`: OSM `building:levels` × 3.0 m | 366 | 9.9% | 18.8% |
 | `default`: 6.0 m, flagged | 3,024 | 82.1% | 55.1% |
 
-The honest headline is the last row: **82.1% of buildings have no height information
-in open data and carry a flagged default.** By OSM building type, the default-height buildings are mostly:
+The last row matters most: **82.1% of buildings carry a flagged default, because no usable height
+or storey count could be tied to their footprint.** By OSM building type, the default-height buildings are mostly:
 
 | building | buildings |
 |---|---|
@@ -55,7 +59,9 @@ in open data and carry a flagged default.** By OSM building type, the default-he
 | school | 32 |
 | (other values) | 65 |
 
-HDB blocks get their height from HDB's own storey counts.
+Joined HDB blocks get their height from HDB's own storey counts. The
+6 blocks that OSM draws as 2 shared outlines do not: HDB lists 4 to 23 storeys for
+them, but both outlines stand at the 6.0 m default, so they are far too low in the model.
 
 - **Explicit heights are rare and partly wrong.** 54 buildings carry an OSM `height`
   tag; 46 of them say the height is zero
@@ -100,7 +106,7 @@ The 8 blocks that were not joined (`outputs/hdb_join_unmatched.csv`):
 | 535 | BISHAN ST 13 | 1 | 2026 | no_official_footprint_in_area |
 
 - `one_osm_outline_covers_several_blocks`: OSM draws some groups of linked HDB blocks as a single outline. The
-  pipeline does not split it, so that outline keeps an OSM-levels or default height.
+  pipeline does not split it; both outlines have no OSM levels either and keep the default height.
 - `no_official_footprint_in_area`: HDB's footprint layer has no footprint with this block number in the area.
 - `no_osm_footprint_over_official_footprint`: no OSM building sits on HDB's footprint of the block.
 - The spatial fallback also exposed 11 OSM buildings whose
@@ -152,8 +158,8 @@ already covers at least 50% of the footprint.
 |---|---:|
 | Previous snapshot | 3,698 |
 | Current snapshot | 3,683 |
-| New footprint on previously empty ground | 28 (11,847 m²) |
-| Footprint gone, ground now empty | 50 (19,332 m²) |
+| New footprint, no modelled building there before | 28 (11,847 m²) |
+| Footprint gone, no modelled building there now | 50 (19,332 m²) |
 | Re-drawn under a new id (added / removed side) | 12 / 5 |
 | Same id, footprint changed by ≥ 1.0 m² | 157 |
 | Same id, model height changed | 54 |
@@ -161,7 +167,8 @@ already covers at least 50% of the footprint.
 | Same id, new OSM version, nothing modelled changed | 30 |
 | Unchanged | 3,409 |
 
-These are changes in the *map*, not verified changes on the ground.
+These are changes in the *map*, not verified changes on the ground. "No modelled building" includes types the model
+leaves out: one of the new footprints was mapped as `building=construction` in the previous snapshot.
 
 ## Data engineering layer: PostGIS, BIM to GIS, metadata
 
@@ -273,7 +280,8 @@ an invented office block. It stays in its own file, carries `fictional: true`, a
 
 Lifecycle: a release is identified by area and OSM snapshot date and tied to the model file by its SHA-256
 (`dataset_release`); loads are merges with an audit row each; what changed between snapshots is in `change_record`;
-raw downloads are not kept in the repository but are pinned by SHA-256 and can be fetched again; a release is
+raw downloads are not kept in the repository; `data/sources.json` records their SHA-256. A new fetch returns
+the live map and datasets as published on that day, not necessarily the same files; a release is
 superseded by loading the next one, and the previous state remains in git history. The data are public open data
 about buildings; the OSM extract keeps no user names or ids (a test checks this).
 
@@ -284,7 +292,7 @@ about buildings; the OSM extract keeps no user names or ids (a test checks this)
 | `outputs/bishan_lod1.city.json` | CityJSON 2.0, SVY21 (EPSG:3414), LOD1 `Solid`s with `GroundSurface` / `RoofSurface` / `WallSurface` semantics; 54,276 shared vertices |
 | `outputs/bishan_lod1.glb` | glTF 2.0 binary for quick viewing, coloured by `height_source` (107,956 triangles) |
 | `outputs/bishan_footprints_wgs84.geojson` | the original WGS84 footprints with the same attributes (GitHub renders it as a map) |
-| `outputs/results.json` | every number in this README |
+| `outputs/results.json` | the model, join, QA and change numbers in this README |
 | `outputs/qa_report.md`, `qa_report.json` | QA findings, per object |
 | `outputs/changes.json` | change detection, with ids |
 | `outputs/hdb_join_unmatched.csv`, `hdb_join_mismatches.csv`, `height_estimate_check.csv` | the rows behind the join and height checks |
@@ -307,15 +315,16 @@ Python 3.11. Everything after the fetch step is offline.
 
 ```bash
 python -m venv .venv
-.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip ...
+source .venv/bin/activate                        # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 export PYTHONPATH=src                            # Windows PowerShell: $env:PYTHONPATH="src"
 
 python -m lod1.pipeline      # data/derived/ -> outputs/  (offline, about a minute)
 python -m lod1.figures       # outputs/figures/height_source_map.png
+python -m lod1.governance    # outputs/metadata/ and docs/data_dictionary.md
 python -m lod1.readme        # README.md and docs/sources.md from the templates and outputs
 python -m pytest -q tests    # unit, invariant, end-to-end and README checks
-python tests/mutate.py       # mutation test of the test suite
-python -m lod1.governance    # outputs/metadata/ and docs/data_dictionary.md
+python tests/mutate.py       # mutation test (rewrites its report only when the database mutants run too)
 
 # PostGIS (needs a server; LOD1_PG_DSN=postgresql://user@localhost:5432/db)
 python -m lod1.db load      # merge outputs/ into schema lod1
@@ -403,22 +412,23 @@ millimetres, ODbL not propagated, ...); each runs that module's tests, against a
 ones: **15 of 15** killed. Details: `outputs/mutation_report.json`.
 
 CI (GitHub Actions) installs the pinned requirements, runs the tests, re-runs the pipeline from `data/derived/` and
-checks that the results match the committed ones, and runs the mutation test. A separate Linux job runs the
+checks that the results match the committed ones, and runs the mutation test without the mutants that need a
+database (the committed report is from a run with one). A separate Linux job runs the
 database tests against a `postgis/postgis` service container (`LOD1_REQUIRE_DB` set, so they cannot pass by being
 skipped); without a server the database tests are skipped.
 
 ## Limitations
 
 - **Most heights are assumptions.** 82.1% of buildings carry the flagged default and
-  the levels-based heights rest on 3.0 m per storey. The model is fit for massing and
-  coverage questions, not for anything that needs real heights (shadow, sky view, floor area).
+  the levels-based heights rest on 3.0 m per storey. The model is fit for footprint and
+  coverage questions, not for anything that needs real heights (volume, massing, shadow, sky view, floor area).
 - **No terrain.** Buildings stand on a flat ground plane and heights are above ground; there is no vertical datum. Roof
   structures, void decks, `building:min_level` and other vertical detail of LOD2 and above are ignored.
 - **Explicit-height validation is weak**: 8 buildings, 4
   of them circular; see above.
 - **HDB town vs planning area.** The join universe is HDB's town code, which is drawn separately from URA's
   planning-area boundary.
-- **Multi-block outlines** stay unjoined rather than being split with HDB's footprints.
+- **Multi-block outlines** stay unjoined rather than being split with HDB's footprints, and get the default height.
 - **The previous snapshot** is joined to the current HDB table, so a height change between snapshots can come
   from a join that only succeeds now.
 - **Change detection sees the map, not the ground.**
@@ -427,7 +437,7 @@ skipped); without a server the database tests are skipped.
   the committed output (schema, counts, instance geometry, report) and the transform and mapping code.
 - **The fictional building is not georeferenced by its author**; its placement is a documented choice.
 - **Metadata** follow the ISO core element names in JSON; there is no ISO XML encoding and no validation against an
-  ISO schema.
+  ISO schema, and the ISO texts themselves were not consulted (see `docs/sources.md`).
 - **No ArcGIS, ArcPy or FME**: they are commercial; the equivalents here are PostGIS, ifcopenshell, shapely and
   pyproj.
 - **cjval** runs where `cjvalpy` publishes wheels (Windows, macOS). CI runs on Linux and Windows; cjval runs in
@@ -449,7 +459,7 @@ Full source list with URLs, retrieval times and SHA-256: [docs/sources.md](docs/
 metadata API returns no per-dataset licence field; data.gov.sg publishes its datasets under the Singapore Open
 Data Licence v1.0, which allows redistribution with attribution.
 
-- **Code** is MIT ([LICENSE](LICENSE)).
+- **Code** is MIT ([LICENSE](LICENSE)); [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) has the note on data.
 - **Data in `data/derived/` and `outputs/` is not MIT.** The model, GLB and GeoJSON are derived from OpenStreetMap
   and are therefore shared under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/):
   © OpenStreetMap contributors. They also contain information from HDB Property Information, HDB Existing

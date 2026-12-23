@@ -307,8 +307,11 @@ def read_back(path, expected_attrs) -> dict:
     return {"values_compared": n, "values_differing": bad}
 
 
-def placement_checks(doc, report):
-    """How far the fictional building is from land (all URA planning areas) and from the Bishan model area."""
+def placement_checks(doc, report, recorded=None):
+    """How far the fictional building is from land (all URA planning areas) and from the Bishan model area.
+
+    Without the planning-area download, the land distance of the previous report (`recorded`) is kept, provided it is
+    for the same IFC file and placement."""
     from shapely.geometry import box, shape
     from shapely.ops import unary_union
 
@@ -324,6 +327,9 @@ def placement_checks(doc, report):
         out["distance_to_nearest_planning_area_m"] = round(land.distance(fp))
         out["planning_areas_checked"] = len(pa)
         out["planning_area_file_sha256"] = sha256_file(raw)
+    elif recorded and all(recorded.get(k) == report[k] for k in ("source", "georeferencing")):
+        # Same IFC at the same place: keep the recorded distance to land instead of dropping it from the report.
+        out = {**recorded["placement_check"], **out}
     report["placement_check"] = out
 
 
@@ -336,7 +342,8 @@ def run(cfg=None, out=OUT):
         raise SystemExit(f"{ifc} does not match the pinned SHA-256")
     doc, report, expected_attrs = convert(ifc, cfg)
     report["validation"] = validate_schema(doc)
-    placement_checks(doc, report)
+    prev = out / "ifc_to_cityjson_report.json"
+    placement_checks(doc, report, json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else None)
     out.mkdir(parents=True, exist_ok=True)
     path = out / "facade_bim.city.json"
     path.write_text(dumps(doc) + "\n", encoding="utf-8", newline="\n")

@@ -1,7 +1,8 @@
 """Download every external input into data/raw/ and record its provenance in data/sources.json.
 
 This is the only online step. Everything downstream (`python -m lod1.prepare`, `python -m lod1.pipeline`) runs
-offline. data/raw/ is git-ignored; the SHA-256 of every raw file is pinned in data/sources.json.
+offline. data/raw/ is git-ignored; the SHA-256 of every raw file is recorded in data/sources.json. A new fetch gets
+the data as published on that day and replaces those records.
 
 Run:  python -m lod1.fetch                 # all inputs
       python -m lod1.fetch --only osm_current

@@ -87,6 +87,15 @@ def test_output_matches_its_report(doc, report):
     assert a["properties_on_converted_elements"] == a["mapped_properties"] + sum(a["dropped_properties"].values())
     assert report["validation"]["schema_valid"] and report["validation"].get("cjval") in ("valid", "not installed")
     assert report["output"]["bytes"] == (OUT / "facade_bim.city.json").stat().st_size
+    # Converting again without the planning-area download must not drop the recorded distance to land ...
+    again = {k: report[k] for k in ("source", "georeferencing")}
+    ic.placement_checks(doc, again, report)
+    assert again["placement_check"] == report["placement_check"]
+    # ... but a recorded distance for another placement is not reused.
+    if not (ROOT / "data" / "raw" / "mp2019_planning_area.geojson").exists():
+        moved = {"source": report["source"], "georeferencing": {**report["georeferencing"], "eastings": 0.0}}
+        ic.placement_checks(doc, moved, report)
+        assert "distance_to_nearest_planning_area_m" not in moved["placement_check"]
 
 
 def test_hierarchy_and_fictional_flag(doc):

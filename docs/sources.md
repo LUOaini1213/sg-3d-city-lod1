@@ -1,8 +1,8 @@
 # Sources
 
 Generated from `data/sources.json` by `python -m lod1.readme`; retrieval times are UTC.
-Raw files are not committed (see `.gitignore`); `python -m lod1.fetch` downloads them again and
-`data/sources.json` pins the SHA-256 of what this repository was built from.
+Raw files are not committed (see `.gitignore`); `data/sources.json` records the SHA-256 of what this repository
+was built from. `python -m lod1.fetch` downloads the data as published on that day, which can differ.
 
 ## HDB Existing Building
 

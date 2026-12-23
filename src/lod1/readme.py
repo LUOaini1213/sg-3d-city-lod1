@@ -1,7 +1,7 @@
 """Render README.md and docs/sources.md from templates plus the committed results and source manifest.
 
 No result number is typed into README.md by hand: every one is a {{ placeholder }} in docs/README.template.md,
-filled from outputs/results.json (r.*), outputs/changes.json (c.*) or data/sources.json (s.<key>.*).
+filled from the committed files that context() reads (outputs/results.json is r.*).
 tests/test_readme.py re-renders both files and fails if they differ from what is committed.
 
 Run:  python -m lod1.readme
@@ -94,8 +94,8 @@ def render_sources(ctx) -> str:
         "# Sources",
         "",
         "Generated from `data/sources.json` by `python -m lod1.readme`; retrieval times are UTC.",
-        "Raw files are not committed (see `.gitignore`); `python -m lod1.fetch` downloads them again and",
-        "`data/sources.json` pins the SHA-256 of what this repository was built from.",
+        "Raw files are not committed (see `.gitignore`); `data/sources.json` records the SHA-256 of what this repository",
+        "was built from. `python -m lod1.fetch` downloads the data as published on that day, which can differ.",
         "",
     ]
     for key, s in sorted(ctx["s"].items()):
