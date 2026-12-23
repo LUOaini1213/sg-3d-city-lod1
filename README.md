@@ -12,7 +12,8 @@ schema.
 
 **Main limit: 82.1% of the 3,683 buildings (55.1% of the footprint area) have an assumed height,
 a flagged default of 6.0 m.** Only 8 use a tagged height; the rest are storey counts × 3.0 m, which could
-not be validated. Use the model for footprints and coverage, not for heights, volumes, shadow or floor area.
+not be validated. Use the model for footprints and coverage as mapped in OSM, not for heights, volumes, shadow
+or floor area.
 
 What was found: 285 of 293 HDB blocks (97.3%) join to a footprint; 46 of the 54 OSM `height`
 tags say zero and are rejected; 2 invalid or duplicate footprints are left out. The extrusion is simple; the work is in
@@ -283,7 +284,8 @@ Lifecycle: a release is identified by area and OSM snapshot date and tied to the
 raw downloads are not kept in the repository; `data/sources.json` records their SHA-256. A new fetch returns
 the live map and datasets as published on that day, not necessarily the same files; a release is
 superseded by loading the next one, and the previous state remains in git history. The data are public open data
-about buildings; the OSM extract keeps no user names or ids (a test checks this).
+about buildings; the OSM extracts keep no user names or ids (a test checks this), but they do keep tags the model does
+not use, such as the public phone number or email of a few institutions.
 
 ## Outputs
 
@@ -422,6 +424,9 @@ skipped); without a server the database tests are skipped.
 - **Most heights are assumptions.** 82.1% of buildings carry the flagged default and
   the levels-based heights rest on 3.0 m per storey. The model is fit for footprint and
   coverage questions, not for anything that needs real heights (volume, massing, shadow, sky view, floor area).
+- **Footprints are only as complete as OSM.** Outlines were compared with an official layer for HDB blocks only (see the
+  join section). Other buildings, which are most of the model, have no such check, so missing or outdated ones are
+  not counted.
 - **No terrain.** Buildings stand on a flat ground plane and heights are above ground; there is no vertical datum. Roof
   structures, void decks, `building:min_level` and other vertical detail of LOD2 and above are ignored.
 - **Explicit-height validation is weak**: 8 buildings, 4

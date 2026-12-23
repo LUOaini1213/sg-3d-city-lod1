@@ -12,7 +12,8 @@ schema.
 
 **Main limit: {{ r.height_source.default.pct }}% of the {{ r.buildings | , }} buildings ({{ r.height_source.default.area_pct }}% of the footprint area) have an assumed height,
 a flagged default of {{ r.config.default_height_m }} m.** Only {{ r.height_source.osm_height.count }} use a tagged height; the rest are storey counts × {{ r.config.storey_height_m }} m, which could
-not be validated. Use the model for footprints and coverage, not for heights, volumes, shadow or floor area.
+not be validated. Use the model for footprints and coverage as mapped in OSM, not for heights, volumes, shadow
+or floor area.
 
 What was found: {{ r.join.matched_total }} of {{ r.join.hdb_rows_in_town }} HDB blocks ({{ r.join.total_rate_pct }}%) join to a footprint; {{ r.explicit_height.rejected }} of the {{ r.explicit_height.tagged }} OSM `height`
 tags say zero and are rejected; {{ r.qa.hard_quarantined }} invalid or duplicate footprints are left out. The extrusion is simple; the work is in
@@ -249,7 +250,8 @@ Lifecycle: a release is identified by area and OSM snapshot date and tied to the
 raw downloads are not kept in the repository; `data/sources.json` records their SHA-256. A new fetch returns
 the live map and datasets as published on that day, not necessarily the same files; a release is
 superseded by loading the next one, and the previous state remains in git history. The data are public open data
-about buildings; the OSM extract keeps no user names or ids (a test checks this).
+about buildings; the OSM extracts keep no user names or ids (a test checks this), but they do keep tags the model does
+not use, such as the public phone number or email of a few institutions.
 
 ## Outputs
 
@@ -388,6 +390,9 @@ skipped); without a server the database tests are skipped.
 - **Most heights are assumptions.** {{ r.height_source.default.pct }}% of buildings carry the flagged default and
   the levels-based heights rest on {{ r.config.storey_height_m }} m per storey. The model is fit for footprint and
   coverage questions, not for anything that needs real heights (volume, massing, shadow, sky view, floor area).
+- **Footprints are only as complete as OSM.** Outlines were compared with an official layer for HDB blocks only (see the
+  join section). Other buildings, which are most of the model, have no such check, so missing or outdated ones are
+  not counted.
 - **No terrain.** Buildings stand on a flat ground plane and heights are above ground; there is no vertical datum. Roof
   structures, void decks, `building:min_level` and other vertical detail of LOD2 and above are ignored.
 - **Explicit-height validation is weak**: {{ r.height_estimate_check.n }} buildings, {{ r.height_estimate_check.n_exact_levels_x_storey }}
