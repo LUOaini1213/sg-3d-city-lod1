@@ -5,9 +5,10 @@ Steps:
   2. run the unmodified suite there - it must pass;
   3. for each mutant: apply exactly one text replacement (the target text must occur exactly once), byte-compile
      the file, run the suite with -x, record killed / survived, restore the file;
-  4. write outputs/mutation_report.json and exit non-zero if any mutant survived.
+  4. exit non-zero if any mutant survived; write outputs/mutation_report.json only when no mutant was skipped, so a
+     run without a database cannot replace the committed full report.
 
-Run:  python tests/mutate.py            (about 20 pytest runs)
+Run:  python tests/mutate.py            (one pytest run per mutant)
       python tests/mutate.py --list     (show the mutants only)
 """
 
@@ -189,7 +190,10 @@ def main(argv=None):
               "skipped": [r["id"] for r in rows if r["status"].startswith("skipped")],
               "new_code": {"mutants": len(new_ran), "killed": sum(r["status"] == "killed" for r in new_ran)},
               "results": rows}
-    REPORT.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if report["skipped"]:
+        print(f"{len(report['skipped'])} mutants skipped (no LOD1_PG_DSN): {REPORT.name} not rewritten")
+    else:
+        REPORT.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"killed {killed}/{len(ran)}")
     shutil.rmtree(WORK.parent, ignore_errors=True)
     return 0 if killed == len(ran) else 1

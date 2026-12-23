@@ -1,6 +1,7 @@
 """Re-run the pipeline from data/derived/ into a temporary folder and compare with the committed outputs.
 
-Numbers must match to 1e-9 (relative) and every CityJSON vertex to the 1 mm grid. Two fields may legitimately
+Numbers must match to 1e-9 (relative), every CityJSON vertex to the 1 mm grid, the GeoJSON exactly and the GLB geometry
+to 1.5 mm. Two fields may legitimately
 differ across machines and are reported but not compared: the cjval verdict where cjvalpy is not installed
 (Linux), and file sizes that follow from it. Exit status 1 on any other difference.
 
@@ -13,10 +14,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from lod1 import pipeline  # noqa: E402
+from lod1 import gltf, pipeline  # noqa: E402
 from lod1.config import load  # noqa: E402
 
 ENV_DEPENDENT = {"schema_validation.cjval", "schema_validation.cjval_checks"}
@@ -69,6 +72,14 @@ def main():
             worst = max((abs(p - q) for u, v in zip(a["vertices"], b["vertices"]) for p, q in zip(u, v)), default=0)
             if worst > 1:
                 diffs.append(f"{cj}: a vertex moved by {worst} grid units")
+        gj = f"{cfg['area']['slug']}_footprints_wgs84.geojson"
+        if json.loads((ROOT / "outputs" / gj).read_text(encoding="utf-8")) != json.loads(
+                (out / gj).read_text(encoding="utf-8")):
+            diffs.append(f"{gj}: differs")
+        glb = f"{cfg['area']['slug']}_lod1.glb"
+        (_, p, t), (_, q, u) = gltf.read_glb(ROOT / "outputs" / glb), gltf.read_glb(out / glb)
+        if p.shape != q.shape or not np.array_equal(t, u) or np.abs(p - q).max() > 0.0015:
+            diffs.append(f"{glb}: geometry differs")
         for name in ("hdb_join_unmatched.csv", "hdb_join_mismatches.csv", "height_estimate_check.csv"):
             if (ROOT / "outputs" / name).read_text(encoding="utf-8") != (out / name).read_text(encoding="utf-8"):
                 diffs.append(f"{name}: differs")
